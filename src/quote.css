@@ -59,3 +59,8 @@
   .quote-foot p { display: none; }
   .quote-foot .button { width: 100%; }
 }
+
+.quote-trap { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.quote-error { margin: 0; padding: 12px 34px; background: #fbe9e7; color: #8c2620; font-size: 14px; line-height: 1.5; }
+.quote-error a { color: inherit; font-weight: 700; }
+.quote-modal button:disabled { opacity: .6; cursor: progress; }

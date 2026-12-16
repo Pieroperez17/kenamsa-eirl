@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import CategoryGrid from './components/CategoryGrid'
-import FileDrop from './components/FileDrop'
 import ProductCard from './components/ProductCard'
+import QuoteModal from './components/QuoteModal'
 import { useLocation, usePublicCatalog } from './lib/hooks'
 import { parseRoute } from './lib/routes'
 import CategoryPage from './pages/CategoryPage'
@@ -26,7 +26,6 @@ const icon = {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [quoteOpen, setQuoteOpen] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
   const [quoteProduct, setQuoteProduct] = useState('')
   const { loaded, categories, products } = usePublicCatalog()
   const location = useLocation()
@@ -44,14 +43,7 @@ function App() {
 
   const openQuote = ({ product = '' } = {}) => {
     setQuoteProduct(product)
-    setSubmitted(false)
     setQuoteOpen(true)
-  }
-
-  const submitQuote = (event) => {
-    event.preventEvent?.()
-    event.preventDefault()
-    setSubmitted(true)
   }
 
   const closeMenu = () => setMenuOpen(false)
@@ -217,47 +209,7 @@ function App() {
 
       <a className="whatsapp" href="https://wa.me/51949093286" target="_blank" rel="noreferrer" aria-label="Contactar por WhatsApp"><img src="/whatsapp.svg" alt="" width="28" height="28" /></a>
 
-      {quoteOpen && (
-        <div className="modal-backdrop" role="presentation" onDragOver={(event) => event.preventDefault()} onDrop={(event) => event.preventDefault()} onMouseDown={(event) => event.target === event.currentTarget && setQuoteOpen(false)}>
-          <section className="quote-modal" role="dialog" aria-modal="true" aria-labelledby="quote-title">
-            <button className="modal-close" type="button" aria-label="Cerrar" onClick={() => setQuoteOpen(false)}>{icon.close}</button>
-            {submitted ? (
-              <div className="success-state">
-                <span>{icon.check}</span>
-                <h2 id="quote-title">Solicitud registrada</h2>
-                <p>En esta versión de preview, los datos quedan listos para integrarse con el backend.</p>
-                <button className="button button-dark" type="button" onClick={() => setQuoteOpen(false)}>Cerrar</button>
-              </div>
-            ) : (
-              <>
-                <div className="quote-head">
-                  <h2 id="quote-title">Solicita tu cotización</h2>
-                  <p>Cuéntanos qué necesitas y adjunta planos o fotos si los tienes.</p>
-                </div>
-                <form className="quote-form" onSubmit={submitQuote}>
-                  <div className="quote-body">
-                    <div className="form-grid">
-                      <label className="quote-field">Nombre y apellidos *<input name="name" required autoComplete="name" placeholder="Tu nombre" /></label>
-                      <label className="quote-field">Empresa<input name="company" autoComplete="organization" placeholder="Nombre de la empresa" /></label>
-                      <label className="quote-field">Teléfono *<input name="phone" type="tel" required autoComplete="tel" placeholder="999 999 999" /></label>
-                      <label className="quote-field">Correo *<input name="email" type="email" required autoComplete="email" placeholder="correo@empresa.com" /></label>
-                      <label className="quote-field">Tipo de solicitud<select name="type"><option>Cotización de producto</option><option>Fabricación bajo plano</option><option>Proyecto especial</option><option>Distribución y suministro</option></select></label>
-                      <label className="quote-field">Cantidad<input name="quantity" placeholder="Ej. 50 unidades" /></label>
-                    </div>
-                    <label className="quote-field">Producto o categoría<input name="product" defaultValue={quoteProduct} placeholder="Ej. Perfil metálico C" /></label>
-                    <label className="quote-field">Requerimiento *<textarea name="details" required rows="4" placeholder="Dimensiones, material, acabado y especificaciones"></textarea></label>
-                    <FileDrop name="files" label="Planos, fotos o documentos" />
-                  </div>
-                  <div className="quote-foot">
-                    <p>* Campos obligatorios</p>
-                    <button className="button button-dark" type="submit">Enviar solicitud <b>{icon.arrow}</b></button>
-                  </div>
-                </form>
-              </>
-            )}
-          </section>
-        </div>
-      )}
+      {quoteOpen && <QuoteModal product={quoteProduct} onClose={() => setQuoteOpen(false)} />}
     </>
   )
 }

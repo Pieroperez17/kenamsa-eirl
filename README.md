@@ -6,6 +6,16 @@ Web corporativa en React + Vite. `npm install` y `npm run dev` para verla en loc
 
 Las direcciones se definen en `src/lib/routes.js`. `vercel.json` hace que cualquier ruta cargue la aplicación; otro hosting necesitaría una regla equivalente.
 
+## Formulario de cotización
+
+`api/quote.js` es una función de Vercel que envía cada solicitud por correo con [Resend](https://resend.com). Variables de entorno en Vercel:
+
+- `RESEND_API_KEY` (obligatoria). No la guardes en el repositorio.
+- `QUOTE_TO`: destinatario. Por defecto, el correo de KENAMSA.
+- `QUOTE_FROM`: remitente. Por defecto `onboarding@resend.dev`, que solo permite enviar al correo con el que se creó la cuenta de Resend. Para usar otro destinatario hay que verificar un dominio propio.
+
+`npm run dev` no ejecuta la función; en local el formulario mostrará un error de envío. Para probarla completa, usa `vercel dev`.
+
 ## Catálogo
 
 - `src/data/catalog.json`: categorías y productos que ven los visitantes.
