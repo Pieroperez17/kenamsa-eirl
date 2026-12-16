@@ -212,7 +212,7 @@ function App() {
         <div className="footer-bottom"><div className="container"><span>© 2026 KENAMSA E.I.R.L.</span><span>Cobertura comercial: todo el Perú</span></div></div>
       </footer>
 
-      <a className="whatsapp" href="https://wa.me/51949093286" target="_blank" rel="noreferrer" aria-label="Contactar por WhatsApp">W</a>
+      <a className="whatsapp" href="https://wa.me/51949093286" target="_blank" rel="noreferrer" aria-label="Contactar por WhatsApp"><img src="/whatsapp.svg" alt="" width="28" height="28" /></a>
 
       {quoteOpen && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setQuoteOpen(false)}>
