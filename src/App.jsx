@@ -1,5 +1,14 @@
-import { useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import CategoryGrid from './components/CategoryGrid'
+import ProductCard from './components/ProductCard'
+import { useHash, usePublicCatalog } from './lib/hooks'
+import { parseRoute } from './lib/routes'
+import CategoryPage from './pages/CategoryPage'
+import ProductPage from './pages/ProductPage'
 import './App.css'
+import './catalog.css'
+
+const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
 
 const icon = {
   arrow: '→',
@@ -11,28 +20,28 @@ const icon = {
   close: '×',
 }
 
-const lines = [
-  { name: 'Equipamiento industrial', count: '10 productos', color: '#dcecf5', mark: 'EI' },
-  { name: 'Construcción y arquitectura', count: '7 productos', color: '#dfece3', mark: 'CA' },
-  { name: 'Minería y mantenimiento', count: '7 productos', color: '#e8e4d7', mark: 'MM' },
-  { name: 'Retail y comercio', count: '6 productos', color: '#e4edf2', mark: 'RC' },
-  { name: 'Infraestructura vial', count: '5 productos', color: '#eee3da', mark: 'IV' },
-  { name: 'Agroindustria', count: '8 productos', color: '#dde8df', mark: 'AG' },
-  { name: 'Logística y almacenamiento', count: '7 productos', color: '#dde6ed', mark: 'LA' },
-]
-
-const products = [
-  { code: 'KMS-PER-001', name: 'Perfil metálico C', line: 'Equipamiento industrial', image: '/images/industrial.jpg' },
-  { code: 'KMS-EST-014', name: 'Componente estructural', line: 'Construcción y arquitectura', image: '/images/calidad.jpg' },
-  { code: 'KMS-MIN-022', name: 'Pieza para mantenimiento', line: 'Minería y mantenimiento', image: '/images/producto.jpg' },
-]
-
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [quoteOpen, setQuoteOpen] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [quoteProduct, setQuoteProduct] = useState('')
+  const { loaded, categories, products } = usePublicCatalog()
+  const hash = useHash()
+  const route = parseRoute(hash)
+  const featured = products.filter((product) => product.featured)
+  const firstRender = useRef(true)
 
-  const openQuote = () => {
+  // Al cambiar de página el ancla puede no existir todavía, así que el scroll se hace después de pintar.
+  useEffect(() => {
+    const { page, anchor } = parseRoute(hash)
+    const target = page === 'home' && anchor ? document.getElementById(anchor) : null
+    if (target) target.scrollIntoView()
+    else if (!firstRender.current) window.scrollTo({ top: 0, behavior: 'instant' })
+    firstRender.current = false
+  }, [hash, loaded])
+
+  const openQuote = ({ product = '' } = {}) => {
+    setQuoteProduct(product)
     setSubmitted(false)
     setQuoteOpen(true)
   }
@@ -59,13 +68,15 @@ function App() {
           <a href="#nosotros" onClick={closeMenu}>Nosotros</a>
           <a href="#productos" onClick={closeMenu}>Productos</a>
           <a href="#servicios" onClick={closeMenu}>Servicios</a>
-          <a href="#sectores" onClick={closeMenu}>Sectores</a>
           <a href="#contacto" onClick={closeMenu}>Contacto</a>
         </nav>
-        <button className="header-cta" type="button" onClick={openQuote}>Solicitar cotización</button>
+        <button className="header-cta" type="button" onClick={() => openQuote()}>Solicitar cotización</button>
       </header>
 
-      <main>
+      {route.page === 'category' && <main><CategoryPage categoryId={route.categoryId} onQuote={openQuote} /></main>}
+      {route.page === 'product' && <main><ProductPage key={route.productId} productId={route.productId} onQuote={openQuote} /></main>}
+      {route.page === 'admin' && <main><Suspense fallback={<div className="catalog-loading" />}><AdminPage /></Suspense></main>}
+      {route.page === 'home' && <main>
         <section className="hero" id="inicio">
           <img src="/images/hero.jpg" alt="Operación industrial y metalmecánica" />
           <div className="hero-overlay" />
@@ -74,7 +85,7 @@ function App() {
             <h1>Fabricación, suministro y soluciones <span>cuando las necesitas.</span></h1>
             <p className="hero-text">Evaluamos, fabricamos y coordinamos productos industriales para la minería, construcción, agroindustria, comercio y logística.</p>
             <div className="hero-actions">
-              <button className="button button-light" type="button" onClick={openQuote}>Solicitar cotización <b>{icon.arrow}</b></button>
+              <button className="button button-light" type="button" onClick={() => openQuote()}>Solicitar cotización <b>{icon.arrow}</b></button>
               <a className="text-link" href="#productos">Explorar productos <b>{icon.arrow}</b></a>
             </div>
           </div>
@@ -108,37 +119,26 @@ function App() {
           </div>
         </section>
 
-        <section className="section section-blue" id="productos">
+        <section className="section section-catalog" id="productos">
           <div className="container">
-            <div className="section-heading heading-light">
+            <div className="section-heading">
               <div>
                 <p className="section-kicker">CATÁLOGO INDUSTRIAL</p>
-                <h2>Líneas comerciales <span>para tu operación.</span></h2>
+                <h2>Nuestras categorías <span>de productos</span></h2>
               </div>
-              <button className="button button-outline" type="button" onClick={openQuote}>Buscar un producto <b>{icon.arrow}</b></button>
+              <button className="button button-dark" type="button" onClick={() => openQuote()}>Consultar un producto <b>{icon.arrow}</b></button>
             </div>
-            <div className="lines-grid">
-              {lines.map((line) => (
-                <article className="line-card" key={line.name}>
-                  <div className="line-symbol" style={{ background: line.color }}>{line.mark}</div>
-                  <h3>{line.name}</h3>
-                  <p>{line.count}</p>
-                  <a href="#solicitud" onClick={openQuote} aria-label={`Consultar ${line.name}`}>{icon.arrow}</a>
-                </article>
-              ))}
-            </div>
-            <div className="product-row">
-              {products.map((product) => (
-                <article className="product-card" key={product.code}>
-                  <div className="product-image"><img src={product.image} alt={product.name} /><span>{product.code}</span></div>
-                  <div className="product-info">
-                    <p>{product.line}</p>
-                    <h3>{product.name}</h3>
-                    <button type="button" onClick={openQuote}>Solicitar cotización <b>{icon.arrow}</b></button>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <CategoryGrid categories={categories} products={products} />
+            {featured.length > 0 && (
+              <>
+                <h3 className="featured-title">Productos destacados</h3>
+                <div className="product-grid">
+                  {featured.map((product) => (
+                    <ProductCard key={product.id} product={product} category={categories.find((item) => item.id === product.categoryId)} onQuote={openQuote} />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </section>
 
@@ -174,19 +174,7 @@ function App() {
             <p className="section-kicker">PROYECTOS ESPECIALES</p>
             <h2>¿No encuentras lo que necesitas?</h2>
             <p>Cuéntanos tu requerimiento. Evaluamos alternativas de fabricación y suministro para ayudarte a encontrar una solución.</p>
-            <button className="button button-light" type="button" onClick={openQuote}>Presentar un proyecto <b>{icon.arrow}</b></button>
-          </div>
-        </section>
-
-        <section className="section sectors" id="sectores">
-          <div className="container">
-            <p className="section-kicker">SOLUCIONES POR SECTOR</p>
-            <h2>Atención industrial <span>a diferentes operaciones.</span></h2>
-            <div className="sector-grid">
-              {['Minería y mantenimiento', 'Construcción', 'Agroindustria', 'Retail y comercio', 'Infraestructura vial', 'Logística y almacenamiento'].map((sector) => (
-                <div className="sector-card" key={sector}><span>{icon.check}</span><h3>{sector}</h3><a href="#solicitud" onClick={openQuote}>Consultar {icon.arrow}</a></div>
-              ))}
-            </div>
+            <button className="button button-light" type="button" onClick={() => openQuote()}>Presentar un proyecto <b>{icon.arrow}</b></button>
           </div>
         </section>
 
@@ -196,10 +184,10 @@ function App() {
               <p className="section-kicker">HABLEMOS DE TU REQUERIMIENTO</p>
               <h2>Cuando necesitas una solución industrial, cuenta con KENAMSA.</h2>
             </div>
-            <button className="button button-light" type="button" onClick={openQuote}>Solicitar cotización <b>{icon.arrow}</b></button>
+            <button className="button button-light" type="button" onClick={() => openQuote()}>Solicitar cotización <b>{icon.arrow}</b></button>
           </div>
         </section>
-      </main>
+      </main>}
 
       <footer>
         <div className="container footer-grid">
@@ -250,7 +238,8 @@ function App() {
                     <label>Tipo de solicitud<select name="type"><option>Cotización de producto</option><option>Fabricación bajo plano</option><option>Proyecto especial</option><option>Distribución y suministro</option></select></label>
                     <label>Cantidad<input name="quantity" placeholder="Ej. 50 unidades" /></label>
                   </div>
-                  <label>Requerimiento<textarea name="details" required rows="4" placeholder="Producto, dimensiones, material, acabado y especificaciones"></textarea></label>
+                  <label>Producto o categoría<input name="product" defaultValue={quoteProduct} placeholder="Ej. Perfil metálico C" /></label>
+                  <label>Requerimiento<textarea name="details" required rows="4" placeholder="Dimensiones, material, acabado y especificaciones"></textarea></label>
                   <label className="file-field">Adjuntar plano o archivo<input name="file" type="file" accept=".pdf,.xlsx,.xls,.jpg,.jpeg,.png,.dwg" /></label>
                   <button className="button button-dark" type="submit">Enviar solicitud <b>{icon.arrow}</b></button>
                 </form>
