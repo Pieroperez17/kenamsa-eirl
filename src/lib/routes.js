@@ -1,12 +1,64 @@
-// "#/..." son páginas; cualquier otro hash ("#nosotros") es un ancla de la página de inicio.
-export function parseRoute(hash) {
-  if (!hash.startsWith('#/')) return { page: 'home', anchor: hash.slice(1) }
-  const [section, categoryId, productId] = hash.slice(2).split('/')
-  if (section === 'admin') return { page: 'admin' }
-  if (section === 'productos' && productId) return { page: 'product', categoryId, productId }
-  if (section === 'productos' && categoryId) return { page: 'category', categoryId }
-  return { page: 'home', anchor: 'productos' }
+// Secciones de la página de inicio: cada una tiene su propia dirección (/nosotros, /servicios...).
+const SECTIONS = ['inicio', 'nosotros', 'productos', 'servicios', 'contacto']
+
+export function parseRoute(path) {
+  const [first = 'inicio', categoryId, productId, ...rest] = path.split('/').filter(Boolean)
+  if (rest.length > 0) return { page: 'not-found' }
+  if (first === 'productos' && productId) return { page: 'product', categoryId, productId }
+  if (first === 'productos' && categoryId) return { page: 'category', categoryId }
+  if (categoryId) return { page: 'not-found' }
+  if (first === 'admin') return { page: 'admin' }
+  if (SECTIONS.includes(first)) return { page: 'home', section: first }
+  return { page: 'not-found' }
 }
 
-export const categoryUrl = (category) => `#/productos/${category.id}`
-export const productUrl = (product) => `#/productos/${product.categoryId}/${product.id}`
+export const categoryUrl = (category) => `/productos/${category.id}`
+export const productUrl = (product) => `/productos/${product.categoryId}/${product.id}`
+
+// Enlaces compartidos antes del cambio: "/#/productos/x" pasa a "/productos/x" y "/#nosotros" a "/nosotros".
+function redirectOldHash() {
+  const { hash } = window.location
+  if (!hash) return
+  const path = hash.startsWith('#/') ? hash.slice(1) : `/${hash.slice(1)}`
+  if (parseRoute(path).page !== 'not-found') window.history.replaceState(null, '', path)
+}
+
+redirectOldHash()
+
+const listeners = new Set()
+// "scroll" es la posición a recuperar al volver atrás; "initial" distingue la primera carga;
+// "smooth" anima el desplazamiento solo al moverse entre secciones de la portada.
+let current = { path: window.location.pathname, initial: true }
+
+function update(next) {
+  current = next
+  listeners.forEach((listener) => listener())
+}
+
+export const getLocation = () => current
+
+export function subscribeLocation(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+function navigate(path) {
+  window.history.replaceState({ scroll: window.scrollY }, '')
+  if (path !== window.location.pathname) window.history.pushState(null, '', path)
+  const smooth = [current.path, path].every((item) => parseRoute(item).page === 'home')
+  update({ path, smooth })
+}
+
+window.addEventListener('popstate', (event) => {
+  redirectOldHash()
+  update({ path: window.location.pathname, scroll: event.state?.scroll })
+})
+
+// Los enlaces internos siguen siendo <a href> normales; aquí se evita recargar la página al usarlos.
+document.addEventListener('click', (event) => {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  const link = event.target.closest?.('a[href^="/"]')
+  if (!link || link.target || link.hasAttribute('download')) return
+  event.preventDefault()
+  navigate(link.pathname)
+})

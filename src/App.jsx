@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import CategoryGrid from './components/CategoryGrid'
 import ProductCard from './components/ProductCard'
-import { useHash, usePublicCatalog } from './lib/hooks'
+import { useLocation, usePublicCatalog } from './lib/hooks'
 import { parseRoute } from './lib/routes'
 import CategoryPage from './pages/CategoryPage'
+import NotFound from './pages/NotFound'
 import ProductPage from './pages/ProductPage'
 import './App.css'
 import './catalog.css'
@@ -26,19 +27,18 @@ function App() {
   const [submitted, setSubmitted] = useState(false)
   const [quoteProduct, setQuoteProduct] = useState('')
   const { loaded, categories, products } = usePublicCatalog()
-  const hash = useHash()
-  const route = parseRoute(hash)
+  const location = useLocation()
+  const route = parseRoute(location.path)
   const featured = products.filter((product) => product.featured)
-  const firstRender = useRef(true)
 
-  // Al cambiar de página el ancla puede no existir todavía, así que el scroll se hace después de pintar.
+  // Al cambiar de página la sección puede no existir todavía, así que el scroll se hace después de pintar.
   useEffect(() => {
-    const { page, anchor } = parseRoute(hash)
-    const target = page === 'home' && anchor ? document.getElementById(anchor) : null
-    if (target) target.scrollIntoView()
-    else if (!firstRender.current) window.scrollTo({ top: 0, behavior: 'instant' })
-    firstRender.current = false
-  }, [hash, loaded])
+    const { section } = parseRoute(location.path)
+    const behavior = location.smooth ? 'smooth' : 'instant'
+    if (location.scroll !== undefined) window.scrollTo({ top: location.scroll, behavior: 'instant' })
+    else if (section && section !== 'inicio') document.getElementById(section)?.scrollIntoView({ behavior })
+    else if (!location.initial) window.scrollTo({ top: 0, behavior })
+  }, [location, loaded])
 
   const openQuote = ({ product = '' } = {}) => {
     setQuoteProduct(product)
@@ -57,18 +57,18 @@ function App() {
   return (
     <>
       <header className="header">
-        <a className="brand" href="#inicio" aria-label="KENAMSA inicio" onClick={closeMenu}>
+        <a className="brand" href="/inicio" aria-label="KENAMSA inicio" onClick={closeMenu}>
           <img src="/images/Logo_KENAMSA_EIRL_alta_calidad.png" alt="KENAMSA E.I.R.L." />
         </a>
         <button className="menu-button" type="button" aria-label="Abrir menú" onClick={() => setMenuOpen(!menuOpen)}>
           {icon[menuOpen ? 'close' : 'menu']}
         </button>
         <nav className={menuOpen ? 'nav open' : 'nav'} aria-label="Navegación principal">
-          <a href="#inicio" onClick={closeMenu}>Inicio</a>
-          <a href="#nosotros" onClick={closeMenu}>Nosotros</a>
-          <a href="#productos" onClick={closeMenu}>Productos</a>
-          <a href="#servicios" onClick={closeMenu}>Servicios</a>
-          <a href="#contacto" onClick={closeMenu}>Contacto</a>
+          <a href="/inicio" onClick={closeMenu}>Inicio</a>
+          <a href="/nosotros" onClick={closeMenu}>Nosotros</a>
+          <a href="/productos" onClick={closeMenu}>Productos</a>
+          <a href="/servicios" onClick={closeMenu}>Servicios</a>
+          <a href="/contacto" onClick={closeMenu}>Contacto</a>
         </nav>
         <button className="header-cta" type="button" onClick={() => openQuote()}>Solicitar cotización</button>
       </header>
@@ -76,6 +76,7 @@ function App() {
       {route.page === 'category' && <main><CategoryPage categoryId={route.categoryId} onQuote={openQuote} /></main>}
       {route.page === 'product' && <main><ProductPage key={route.productId} productId={route.productId} onQuote={openQuote} /></main>}
       {route.page === 'admin' && <main><Suspense fallback={<div className="catalog-loading" />}><AdminPage /></Suspense></main>}
+      {route.page === 'not-found' && <main><NotFound message="No encontramos esta página" /></main>}
       {route.page === 'home' && <main>
         <section className="hero" id="inicio">
           <img src="/images/hero.jpg" alt="Operación industrial y metalmecánica" />
@@ -86,7 +87,7 @@ function App() {
             <p className="hero-text">Evaluamos, fabricamos y coordinamos productos industriales para la minería, construcción, agroindustria, comercio y logística.</p>
             <div className="hero-actions">
               <button className="button button-light" type="button" onClick={() => openQuote()}>Solicitar cotización <b>{icon.arrow}</b></button>
-              <a className="text-link" href="#productos">Explorar productos <b>{icon.arrow}</b></a>
+              <a className="text-link" href="/productos">Explorar productos <b>{icon.arrow}</b></a>
             </div>
           </div>
         </section>
@@ -109,7 +110,7 @@ function App() {
                 <li><b>{icon.check}</b> Comercialización y distribución industrial</li>
                 <li><b>{icon.check}</b> Desarrollo de proyectos especiales</li>
               </ul>
-              <a className="button button-dark" href="#servicios">Conoce nuestros servicios <b>{icon.arrow}</b></a>
+              <a className="button button-dark" href="/servicios">Conoce nuestros servicios <b>{icon.arrow}</b></a>
             </div>
             <div className="image-composition">
               <img className="image-main" src="/images/industrial.jpg" alt="Proceso industrial metalmecánico" />
@@ -192,7 +193,7 @@ function App() {
       <footer>
         <div className="container footer-grid">
           <div>
-            <a className="brand footer-brand" href="#inicio"><img src="/images/Logo_KENAMSA_EIRL_alta_calidad.png" alt="KENAMSA E.I.R.L." /></a>
+            <a className="brand footer-brand" href="/inicio"><img src="/images/Logo_KENAMSA_EIRL_alta_calidad.png" alt="KENAMSA E.I.R.L." /></a>
             <p>Fabricación, suministro y soluciones para la industria.</p>
           </div>
           <div>
@@ -203,10 +204,10 @@ function App() {
           </div>
           <div>
             <h3>Enlaces</h3>
-            <a href="#nosotros">Nosotros</a>
-            <a href="#productos">Productos</a>
-            <a href="#servicios">Servicios</a>
-            <a href="#contacto">Contacto</a>
+            <a href="/nosotros">Nosotros</a>
+            <a href="/productos">Productos</a>
+            <a href="/servicios">Servicios</a>
+            <a href="/contacto">Contacto</a>
           </div>
         </div>
         <div className="footer-bottom"><div className="container"><span>© 2026 KENAMSA E.I.R.L.</span><span>Cobertura comercial: todo el Perú</span></div></div>

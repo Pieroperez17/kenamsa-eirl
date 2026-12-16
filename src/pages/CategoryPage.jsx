@@ -17,7 +17,7 @@ export default function CategoryPage({ categoryId, onQuote }) {
       <section className="category-hero">
         <div className="container category-hero-inner">
           <div>
-            <nav className="breadcrumbs" aria-label="Ruta"><a href="#inicio">Inicio</a> / <a href="#productos">Productos</a></nav>
+            <nav className="breadcrumbs" aria-label="Ruta"><a href="/inicio">Inicio</a> / <a href="/productos">Productos</a></nav>
             <h1>{category.name}</h1>
             <p>{category.description}</p>
             <button className="button button-dark" type="button" onClick={quoteCategory}>Solicitar cotización <b>→</b></button>

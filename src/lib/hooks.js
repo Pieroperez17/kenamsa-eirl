@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { getSnapshot, subscribe } from './catalogStore'
+import { getLocation, subscribeLocation } from './routes'
 
 /** Catálogo completo, incluidos los elementos ocultos (panel de administración). */
 export const useCatalog = () => useSyncExternalStore(subscribe, getSnapshot)
@@ -16,9 +17,4 @@ export function usePublicCatalog() {
   }
 }
 
-const subscribeHash = (listener) => {
-  window.addEventListener('hashchange', listener)
-  return () => window.removeEventListener('hashchange', listener)
-}
-
-export const useHash = () => useSyncExternalStore(subscribeHash, () => window.location.hash)
+export const useLocation = () => useSyncExternalStore(subscribeLocation, getLocation)
