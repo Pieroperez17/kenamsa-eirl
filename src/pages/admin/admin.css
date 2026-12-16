@@ -46,3 +46,27 @@
   .admin-filters, .admin-form-grid, .admin-spec { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .admin-spec label { margin-bottom: 12px; }
 }
+
+.admin-user { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.admin-user button { flex: none; }
+.admin-tabs { flex-wrap: wrap; }
+.admin-head { margin-bottom: 24px; }
+.admin-login { max-width: 420px; }
+.admin-login h1 { margin-bottom: 24px; }
+.admin-login .button { width: 100%; }
+.admin-backup { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.admin-quotes { margin: 20px 0; border-top: 1px solid var(--line); }
+.admin-quote { border-bottom: 1px solid var(--line); }
+.admin-quote summary { display: flex; align-items: center; gap: 18px; padding: 16px 0; cursor: pointer; list-style: none; }
+.admin-quote summary::-webkit-details-marker { display: none; }
+.admin-quote summary:hover strong { color: var(--green-dark); }
+.admin-status { flex: none; padding: 6px 11px; border-radius: 20px; background: #eef2f4; color: #465661; font-size: 12px; font-weight: 700; }
+.admin-status.new { background: #dff3ec; color: #07585d; }
+.admin-quote-body { max-width: 760px; padding: 4px 0 26px; }
+.admin-quote-body p { margin: 0 0 18px; font-size: 14px; line-height: 1.7; }
+.admin-quote-body a { color: var(--green-dark); }
+.admin-quote-body dd a { display: block; }
+.admin-quote-body small { color: var(--muted); font-weight: 400; }
+.admin-quote-body .admin-notice { margin: 18px 0 0; }
+.admin-quote-actions { display: flex; align-items: flex-end; gap: 14px; margin-top: 18px; }
+.admin-quote-actions label { width: 200px; margin: 0; }

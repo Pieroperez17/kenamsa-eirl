@@ -5,9 +5,10 @@ import { categoryUrl } from '../lib/routes'
 import NotFound from './NotFound'
 
 export default function ProductPage({ productId, onQuote }) {
-  const { loaded, categories, products } = usePublicCatalog()
+  const { loaded, failed, categories, products } = usePublicCatalog()
   const [selected, setSelected] = useState(0)
   if (!loaded) return <div className="catalog-loading" />
+  if (failed) return <NotFound message="No pudimos cargar el catálogo" detail="Recarga la página en un momento o escríbenos por WhatsApp." />
   const product = products.find((item) => item.id === productId)
   if (!product) return <NotFound message="No encontramos este producto" />
   const category = categories.find((item) => item.id === product.categoryId)

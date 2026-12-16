@@ -27,7 +27,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [quoteOpen, setQuoteOpen] = useState(false)
   const [quoteProduct, setQuoteProduct] = useState('')
-  const { loaded, categories, products } = usePublicCatalog()
+  const { loaded, failed, categories, products } = usePublicCatalog()
   const location = useLocation()
   const route = parseRoute(location.path)
   const featured = products.filter((product) => product.featured)
@@ -123,6 +123,7 @@ function App() {
               </div>
               <button className="button button-dark" type="button" onClick={() => openQuote()}>Consultar un producto <b>{icon.arrow}</b></button>
             </div>
+            {failed && <p className="catalog-failed">No pudimos cargar el catálogo. Recarga la página o escríbenos por WhatsApp.</p>}
             <CategoryGrid categories={categories} products={products} />
             {featured.length > 0 && (
               <>

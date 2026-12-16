@@ -84,3 +84,5 @@
   .product-photo { height: 300px; padding: 44px; }
   .spec-list div { grid-template-columns: 120px minmax(0, 1fr); }
 }
+
+.catalog-failed { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }

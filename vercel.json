@@ -1,3 +1,4 @@
 {
+  "buildCommand": "node server/migrate.js && vite build",
   "rewrites": [{ "source": "/((?!api/|assets/|images/).*)", "destination": "/index.html" }]
 }

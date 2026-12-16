@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { createId, saveCategory } from '../../lib/catalogStore'
 import { DEFAULT_DRAWING } from '../../lib/drawings'
 import { fileToImage } from '../../lib/images'
+import { saveCategory } from './adminApi'
 import DrawingSelect from './DrawingSelect'
 
 const EMPTY = { id: '', name: '', description: '', drawing: DEFAULT_DRAWING, image: '', published: true }
 
-export default function CategoryForm({ item, catalog, onCancel, onSaved }) {
+export default function CategoryForm({ item, onCancel, onSaved }) {
   const [form, setForm] = useState(item ?? EMPTY)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -33,10 +33,10 @@ export default function CategoryForm({ item, catalog, onCancel, onSaved }) {
     if (!name) return setError('Escribe el nombre de la categoría.')
     setBusy(true)
     try {
-      await saveCategory({ ...form, name, id: form.id || createId(name, catalog.categories) })
+      await saveCategory({ ...form, name })
       onSaved(`Se guardó "${name}".`)
     } catch (problem) {
-      setError(`No se pudo guardar. ${problem?.message ?? ''}`)
+      setError(problem.message)
       setBusy(false)
     }
   }
@@ -57,7 +57,7 @@ export default function CategoryForm({ item, catalog, onCancel, onSaved }) {
       <label className="admin-check"><input type="checkbox" checked={form.published} onChange={(event) => set({ published: event.target.checked })} />Visible en la web</label>
       {error && <p className="admin-notice error" role="alert">{error}</p>}
       <div className="admin-form-actions">
-        <button className="button button-dark" type="submit" disabled={busy}>Guardar categoría</button>
+        <button className="button button-dark" type="submit" disabled={busy}>{busy ? 'Un momento…' : 'Guardar categoría'}</button>
         <button type="button" onClick={onCancel}>Cancelar</button>
       </div>
     </form>

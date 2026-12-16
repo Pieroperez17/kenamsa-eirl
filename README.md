@@ -6,22 +6,18 @@ Web corporativa en React + Vite. `npm install` y `npm run dev` para verla en loc
 
 Las direcciones se definen en `src/lib/routes.js`. `vercel.json` hace que cualquier ruta cargue la aplicación; otro hosting necesitaría una regla equivalente.
 
-## Formulario de cotización
+## Backend
 
-`api/quote.js` es una función de Vercel que envía cada solicitud por correo con [Resend](https://resend.com). Variables de entorno en Vercel:
+Las funciones de `api/` corren en Vercel y comparten el código de `server/`.
 
-- `RESEND_API_KEY` (obligatoria). No la guardes en el repositorio.
-- `QUOTE_TO`: destinatario. Por defecto, el correo de KENAMSA.
-- `QUOTE_FROM`: remitente. Por defecto `onboarding@resend.dev`, que solo permite enviar al correo con el que se creó la cuenta de Resend. Para usar otro destinatario hay que verificar un dominio propio.
+- **Datos:** Postgres en Neon (`DATABASE_URL`). Los cambios de la base están en `server/migrations.js` y se aplican solos en cada despliegue de producción.
+- **Fotos:** Vercel Blob (`BLOB_STORE_ID`).
+- **Panel:** `/admin`, con sesión de 7 días. El primer administrador se crea al desplegar con `ADMIN_EMAIL` y `ADMIN_PASSWORD`; después conviene borrar `ADMIN_PASSWORD` de Vercel y cambiar la contraseña desde el panel. Para recuperar el acceso, define un `ADMIN_EMAIL` nuevo con su `ADMIN_PASSWORD` y vuelve a desplegar.
+- **Cotizaciones:** se guardan en la base y se envían por correo con [Resend](https://resend.com) (`RESEND_API_KEY`, `QUOTE_TO`, `QUOTE_FROM`). Si el correo falla, los archivos quedan en la base y se descargan desde el panel. Con el remitente por defecto, Resend solo permite enviar al correo dueño de la cuenta.
 
-`npm run dev` no ejecuta la función; en local el formulario mostrará un error de envío. Para probarla completa, usa `vercel dev`.
+### En local
 
-## Catálogo
-
-- `src/data/catalog.json`: categorías y productos que ven los visitantes.
-- `/admin`: panel para crear, editar, ocultar, ordenar y eliminar categorías y productos, con fotos y ficha técnica. Guarda solo en el navegador (IndexedDB) y **no tiene inicio de sesión**: ambas cosas dependen del backend.
-- Para publicar lo cargado en el panel antes de tener backend: **Exportar**, reemplazar `src/data/catalog.json` con el archivo descargado y volver a desplegar.
-- Al conectar el backend, cambiar `readSaved`, `writeSaved` y `clearSaved` en `src/lib/catalogStore.js` por llamadas a la API.
+`npm run dev` incluye la API, con una base y fotos propias en `.datos.local/` que no tocan producción. El usuario local está en `server/dev.js`. Los correos no se envían.
 
 ---
 

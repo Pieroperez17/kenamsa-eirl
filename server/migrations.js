@@ -1,0 +1,59 @@
+// Cambios de la base, en orden. Para modificarla se agrega una migración nueva; no se editan las ya publicadas.
+import { readFile } from 'node:fs/promises'
+import { normalizeCatalog } from '../src/lib/catalogModel.js'
+import { insertCategory, insertProduct } from './catalog.js'
+import { query, transaction } from './db.js'
+
+const MIGRATIONS = [
+  {
+    id: '001-tablas',
+    statements: async () => [
+      [`CREATE TABLE users (
+        id serial PRIMARY KEY, email text NOT NULL UNIQUE, password_hash text NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now())`],
+      [`CREATE TABLE sessions (
+        token_hash text PRIMARY KEY, user_id integer NOT NULL REFERENCES users ON DELETE CASCADE,
+        expires_at timestamptz NOT NULL)`],
+      [`CREATE TABLE attempts (
+        id bigserial PRIMARY KEY, key text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`],
+      ['CREATE INDEX attempts_key ON attempts (key, created_at)'],
+      [`CREATE TABLE categories (
+        id text PRIMARY KEY, name text NOT NULL, description text NOT NULL, drawing text NOT NULL,
+        image text NOT NULL, published boolean NOT NULL, position integer NOT NULL)`],
+      [`CREATE TABLE products (
+        id text PRIMARY KEY, category_id text NOT NULL REFERENCES categories, code text NOT NULL, name text NOT NULL,
+        description text NOT NULL, material text NOT NULL, dimensions text NOT NULL, thickness text NOT NULL,
+        finish text NOT NULL, applications text NOT NULL, supply text NOT NULL, specs jsonb NOT NULL,
+        drawing text NOT NULL, images jsonb NOT NULL, featured boolean NOT NULL, published boolean NOT NULL,
+        position integer NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())`],
+      ["CREATE UNIQUE INDEX products_code ON products (lower(code)) WHERE code <> ''"],
+      [`CREATE TABLE quotes (
+        id serial PRIMARY KEY, reference text NOT NULL UNIQUE, name text NOT NULL, company text NOT NULL,
+        phone text NOT NULL, email text NOT NULL, type text NOT NULL, product text NOT NULL, quantity text NOT NULL,
+        details text NOT NULL, file_names jsonb NOT NULL, email_sent boolean NOT NULL DEFAULT false,
+        status text NOT NULL DEFAULT 'nueva', created_at timestamptz NOT NULL DEFAULT now())`],
+      [`CREATE TABLE quote_files (
+        id serial PRIMARY KEY, quote_id integer NOT NULL REFERENCES quotes ON DELETE CASCADE,
+        name text NOT NULL, data bytea NOT NULL)`],
+    ],
+  },
+  {
+    id: '002-catalogo-inicial',
+    statements: async () => {
+      const seed = normalizeCatalog(JSON.parse(await readFile(new URL('./catalog-seed.json', import.meta.url), 'utf8')))
+      return [...seed.categories.map(insertCategory), ...seed.products.map(insertProduct)]
+    },
+  },
+]
+
+export async function migrate() {
+  await query('CREATE TABLE IF NOT EXISTS migrations (id text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())')
+  const done = new Set((await query('SELECT id FROM migrations')).map((row) => row.id))
+  const applied = []
+  for (const { id, statements } of MIGRATIONS) {
+    if (done.has(id)) continue
+    await transaction([...(await statements()), ['INSERT INTO migrations (id) VALUES ($1)', [id]]])
+    applied.push(id)
+  }
+  return applied
+}

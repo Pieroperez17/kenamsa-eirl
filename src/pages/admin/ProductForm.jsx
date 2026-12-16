@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { createId, saveProduct } from '../../lib/catalogStore'
 import { DEFAULT_DRAWING } from '../../lib/drawings'
 import { fileToImage } from '../../lib/images'
+import { saveProduct } from './adminApi'
 import DrawingSelect from './DrawingSelect'
 
 const EMPTY = {
@@ -51,10 +51,10 @@ export default function ProductForm({ item, catalog, defaultCategory, onCancel, 
     if (specs.some((spec) => !spec.label || !spec.value)) return setError('Cada especificación necesita un nombre y un valor.')
     setBusy(true)
     try {
-      await saveProduct({ ...form, name, code, specs, id: form.id || createId(name, products) })
+      await saveProduct({ ...form, name, code, specs })
       onSaved(`Se guardó "${name}".`)
     } catch (problem) {
-      setError(`No se pudo guardar. ${problem?.message ?? ''}`)
+      setError(problem.message)
       setBusy(false)
     }
   }
@@ -120,7 +120,7 @@ export default function ProductForm({ item, catalog, defaultCategory, onCancel, 
       <label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(event) => set({ featured: event.target.checked })} />Destacar en la página de inicio</label>
       {error && <p className="admin-notice error" role="alert">{error}</p>}
       <div className="admin-form-actions">
-        <button className="button button-dark" type="submit" disabled={busy}>Guardar producto</button>
+        <button className="button button-dark" type="submit" disabled={busy}>{busy ? 'Un momento…' : 'Guardar producto'}</button>
         <button type="button" onClick={onCancel}>Cancelar</button>
       </div>
     </form>

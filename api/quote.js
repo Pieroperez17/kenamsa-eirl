@@ -1,8 +1,11 @@
-// Función de Vercel: recibe el formulario de cotización y lo envía por correo con Resend.
-// Variables de entorno: RESEND_API_KEY (obligatoria), QUOTE_TO y QUOTE_FROM (opcionales).
+// Recibe el formulario de cotización: lo guarda en la base y lo envía por correo con Resend.
+// Variables de entorno: RESEND_API_KEY, QUOTE_TO y QUOTE_FROM (las dos últimas, opcionales).
 import { Buffer } from 'node:buffer'
 import { randomBytes } from 'node:crypto'
 import process from 'node:process'
+import { addAttempt, checkLimit } from '../server/auth.js'
+import { query, transaction } from '../server/db.js'
+import { clientIp, HttpError, json, route } from '../server/http.js'
 import { isAllowedFile, MAX_TOTAL_BYTES, totalSize } from '../src/lib/quoteRules.js'
 
 const FIELDS = [
@@ -16,83 +19,107 @@ const FIELDS = [
   ['details', 'Requerimiento', 5000, true],
 ]
 
-const reply = (status, body) => Response.json(body, { status })
 const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 
 function createReference() {
   const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date()).replaceAll('-', '')
-  return `COT-${date}-${randomBytes(2).toString('hex').toUpperCase()}`
+  return `COT-${date}-${randomBytes(3).toString('hex').toUpperCase()}`
 }
 
-function isSameSite(request) {
-  const origin = request.headers.get('origin')
-  if (!origin) return true
-  try {
-    return new URL(origin).host === (request.headers.get('x-forwarded-host') ?? request.headers.get('host'))
-  } catch {
-    return false
-  }
-}
-
-export async function POST(request) {
-  if (!isSameSite(request)) return reply(403, { error: 'Solicitud no permitida.' })
-
-  let form
-  try {
-    form = await request.formData()
-  } catch {
-    return reply(400, { error: 'No pudimos leer la solicitud.' })
-  }
-
-  // Campo oculto para las personas: si llega con texto, lo llenó un bot.
-  if (form.get('website')) return reply(200, { reference: createReference() })
-
+function readFields(form) {
   const data = {}
   for (const [key, label, max, required] of FIELDS) {
     const value = form.get(key)
     data[key] = typeof value === 'string' ? value.trim() : ''
-    if (required && !data[key]) return reply(400, { error: `Falta completar: ${label}.` })
-    if (data[key].length > max) return reply(400, { error: `El campo ${label} es demasiado largo.` })
+    if (required && !data[key]) throw new HttpError(400, `Falta completar: ${label}.`)
+    if (data[key].length > max) throw new HttpError(400, `El campo ${label} es demasiado largo.`)
   }
-  if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(data.email)) return reply(400, { error: 'Revisa el correo electrónico.' })
+  if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(data.email)) throw new HttpError(400, 'Revisa el correo electrónico.')
+  return data
+}
 
+async function readFiles(form) {
   const files = form.getAll('files').filter((file) => typeof file !== 'string' && file.size > 0)
-  if (files.some((file) => !isAllowedFile(file.name))) return reply(400, { error: 'Hay un archivo con un formato no permitido.' })
-  if (totalSize(files) > MAX_TOTAL_BYTES) return reply(413, { error: 'Los archivos superan el tamaño permitido.' })
-
-  const apiKey = process.env.RESEND_API_KEY
-  if (!apiKey) {
-    console.error('Falta configurar RESEND_API_KEY')
-    return reply(503, { error: 'El envío de solicitudes no está disponible en este momento.' })
-  }
-
-  const reference = createReference()
-  const rows = FIELDS.filter(([key]) => data[key]).map(([key, label]) => [label, data[key]])
-  const subject = `[${reference}] ${data.type || 'Cotización'}: ${data.company || data.name}`.replace(/\s+/g, ' ')
-  const attachments = await Promise.all(files.map(async (file) => ({
+  if (files.some((file) => !isAllowedFile(file.name))) throw new HttpError(400, 'Hay un archivo con un formato no permitido.')
+  if (totalSize(files) > MAX_TOTAL_BYTES) throw new HttpError(413, 'Los archivos superan el tamaño permitido.')
+  return Promise.all(files.map(async (file) => ({
     filename: file.name,
     content: Buffer.from(await file.arrayBuffer()).toString('base64'),
   })))
-
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(25000),
-      body: JSON.stringify({
-        from: process.env.QUOTE_FROM || 'KENAMSA Web <onboarding@resend.dev>',
-        to: [process.env.QUOTE_TO || 'kenamsaeirl61@gmail.com'],
-        reply_to: data.email,
-        subject,
-        text: rows.map(([label, value]) => `${label}: ${value}`).join('\n'),
-        html: `<h2>Nueva solicitud ${reference}</h2><table cellpadding="8">${rows.map(([label, value]) => `<tr><td valign="top"><b>${label}</b></td><td style="white-space:pre-line">${escapeHtml(value)}</td></tr>`).join('')}</table><p>Responde este correo para escribirle directamente al cliente.</p>`,
-        attachments,
-      }),
-    })
-    if (!response.ok) throw new Error(`Resend respondió ${response.status}: ${await response.text()}`)
-  } catch (error) {
-    console.error(`No se envió ${reference}.`, error)
-    return reply(502, { error: 'No pudimos enviar tu solicitud.' })
-  }
-  return reply(200, { reference })
 }
+
+async function limitRequests(request) {
+  const key = `quote:${clientIp(request)}`
+  try {
+    await checkLimit(key, 10, 60)
+    await addAttempt(key)
+  } catch (error) {
+    if (error.status === 429) throw error
+    console.error('No se pudo revisar el límite de solicitudes.', error)
+  }
+}
+
+async function sendEmail(reference, data, attachments) {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) throw new Error('Falta configurar RESEND_API_KEY')
+  const rows = FIELDS.filter(([key]) => data[key]).map(([key, label]) => [label, data[key]])
+  const cells = rows.map(([label, value]) =>
+    `<tr><td valign="top"><b>${label}</b></td><td style="white-space:pre-line">${escapeHtml(value)}</td></tr>`)
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(25000),
+    body: JSON.stringify({
+      from: process.env.QUOTE_FROM || 'KENAMSA Web <onboarding@resend.dev>',
+      to: [process.env.QUOTE_TO || 'kenamsaeirl61@gmail.com'],
+      reply_to: data.email,
+      subject: `[${reference}] ${data.type || 'Cotización'}: ${data.company || data.name}`.replace(/\s+/g, ' '),
+      text: rows.map(([label, value]) => `${label}: ${value}`).join('\n'),
+      html: `<h2>Nueva solicitud ${reference}</h2><table cellpadding="8">${cells.join('')}</table><p>Responde este correo para escribirle directamente al cliente.</p>`,
+      attachments,
+    }),
+  })
+  if (!response.ok) throw new Error(`Resend respondió ${response.status}: ${await response.text()}`)
+}
+
+async function attempt(reference, action) {
+  try {
+    await action()
+    return true
+  } catch (error) {
+    console.error(`Solicitud ${reference}:`, error)
+    return false
+  }
+}
+
+export const POST = route(async (request) => {
+  const form = await request.formData().catch(() => null)
+  if (!form) throw new HttpError(400, 'No pudimos leer la solicitud.')
+  const reference = createReference()
+  // Campo oculto para las personas: si llega con texto, lo llenó un bot.
+  if (form.get('website')) return json({ reference })
+
+  const data = readFields(form)
+  const files = await readFiles(form)
+  await limitRequests(request)
+
+  const saved = await attempt(reference, () => query(
+    `INSERT INTO quotes (reference, name, company, phone, email, type, product, quantity, details, file_names)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    [reference, ...FIELDS.map(([key]) => data[key]), JSON.stringify(files.map((file) => file.filename))],
+  ))
+  const sent = await attempt(reference, () => sendEmail(reference, data, files))
+  if (sent) {
+    if (saved) await attempt(reference, () => query('UPDATE quotes SET email_sent = true WHERE reference = $1', [reference]))
+    return json({ reference })
+  }
+
+  // Sin correo, los archivos solo quedan en la base; si tampoco se guardan, el cliente debe saberlo.
+  const saveFiles = () => transaction(files.map((file) => [
+    "INSERT INTO quote_files (quote_id, name, data) SELECT id, $2::text, decode($3, 'base64') FROM quotes WHERE reference = $1",
+    [reference, file.filename, file.content],
+  ]))
+  const complete = saved && (files.length === 0 || (await attempt(reference, saveFiles)))
+  if (!complete) throw new HttpError(502, 'No pudimos enviar tu solicitud.')
+  return json({ reference })
+})

@@ -6,3 +6,4 @@ export const MAX_TOTAL_BYTES = MAX_TOTAL_MB * 1024 * 1024
 
 export const isAllowedFile = (name) => FILE_EXTENSIONS.some((extension) => name.toLowerCase().endsWith(extension))
 export const totalSize = (files) => files.reduce((sum, file) => sum + file.size, 0)
+export const QUOTE_STATUSES = ['nueva', 'en proceso', 'cotizada', 'cerrada']

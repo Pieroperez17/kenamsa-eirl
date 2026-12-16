@@ -1,8 +1,8 @@
-export default function NotFound({ message }) {
+export default function NotFound({ message, detail = 'Es posible que se haya retirado o que el enlace haya cambiado.' }) {
   return (
     <section className="section container catalog-empty">
       <h1>{message}</h1>
-      <p>Es posible que se haya retirado o que el enlace haya cambiado.</p>
+      <p>{detail}</p>
       <a className="button button-dark" href="/productos">Ver categorías de productos <b>→</b></a>
     </section>
   )
