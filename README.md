@@ -1,3 +1,16 @@
+# KENAMSA E.I.R.L.
+
+Web corporativa en React + Vite. `npm install` y `npm run dev` para verla en local.
+
+## Catálogo
+
+- `src/data/catalog.json`: categorías y productos que ven los visitantes.
+- `#/admin`: panel para crear, editar, ocultar, ordenar y eliminar categorías y productos, con fotos y ficha técnica. Guarda solo en el navegador (IndexedDB) y **no tiene inicio de sesión**: ambas cosas dependen del backend.
+- Para publicar lo cargado en el panel antes de tener backend: **Exportar**, reemplazar `src/data/catalog.json` con el archivo descargado y volver a desplegar.
+- Al conectar el backend, cambiar `readSaved`, `writeSaved` y `clearSaved` en `src/lib/catalogStore.js` por llamadas a la API.
+
+---
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
