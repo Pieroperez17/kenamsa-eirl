@@ -27,7 +27,7 @@ redirectOldHash()
 
 const listeners = new Set()
 // "scroll" es la posición a recuperar al volver atrás; "initial" distingue la primera carga;
-// "smooth" anima el desplazamiento solo al moverse entre secciones de la portada.
+// "smooth" anima el desplazamiento solo entre secciones de la portada o entre categorías.
 let current = { path: window.location.pathname, initial: true }
 
 function update(next) {
@@ -45,7 +45,11 @@ export function subscribeLocation(listener) {
 function navigate(path) {
   window.history.replaceState({ scroll: window.scrollY }, '')
   if (path !== window.location.pathname) window.history.pushState(null, '', path)
-  const smooth = [current.path, path].every((item) => parseRoute(item).page === 'home')
+  const { page } = parseRoute(path)
+  const smooth =
+    ['home', 'category'].includes(page) &&
+    parseRoute(current.path).page === page &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   update({ path, smooth })
 }
 
