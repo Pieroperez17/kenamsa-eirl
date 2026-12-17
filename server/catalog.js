@@ -5,11 +5,11 @@ import { removePhotos } from './storage.js'
 
 const PRODUCT_COLUMNS = [
   'id', 'category_id', 'code', 'name', 'description', 'material', 'dimensions', 'thickness', 'finish',
-  'applications', 'supply', 'specs', 'drawing', 'images', 'featured', 'published',
+  'applications', 'supply', 'specs', 'options', 'drawing', 'images', 'featured', 'published',
 ]
 const productValues = (item) => [
   item.id, item.categoryId, item.code, item.name, item.description, item.material, item.dimensions, item.thickness, item.finish,
-  item.applications, item.supply, JSON.stringify(item.specs), item.drawing, JSON.stringify(item.images), item.featured, item.published,
+  item.applications, item.supply, JSON.stringify(item.specs), JSON.stringify(item.options), item.drawing, JSON.stringify(item.images), item.featured, item.published,
 ]
 const categoryValues = (item) => [item.id, item.name, item.description, item.drawing, item.image, item.published]
 
@@ -60,6 +60,7 @@ function check(item) {
   if (item.specs?.length > 50) throw new HttpError(400, 'Un producto puede tener hasta 50 especificaciones.')
   const texts = [...Object.values(item), ...(item.specs ?? []).flatMap((spec) => [spec.label, spec.value])]
   if (texts.some((value) => typeof value === 'string' && value.length > 5000)) throw new HttpError(400, 'Hay un texto demasiado largo.')
+  if (JSON.stringify(item.options ?? {}).length > 40000) throw new HttpError(400, 'Las variantes ocupan demasiado; reduce valores o combinaciones.')
   const images = item.images ?? (item.image ? [item.image] : [])
   if (images.length > 20) throw new HttpError(400, 'Un producto puede tener hasta 20 fotos.')
   if (images.some((url) => url.length > 500 || !/^(https:\/\/|\/(?!\/))/.test(url))) throw new HttpError(400, 'Hay una foto con una dirección no válida.')

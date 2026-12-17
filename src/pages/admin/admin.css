@@ -14,7 +14,7 @@
 .admin-tabs { display: flex; gap: 8px; margin-bottom: 22px; }
 .admin .admin-tabs button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .admin label { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; color: #4c5651; font-size: 13px; font-weight: 700; }
-.admin input:not([type='checkbox']), .admin textarea, .admin select { width: 100%; padding: 11px 12px; border: 1px solid #cdd4d0; background: #fff; color: var(--ink); font-size: 15px; font-weight: 400; }
+.admin input:not([type='checkbox'], [type='radio']), .admin textarea, .admin select { width: 100%; padding: 11px 12px; border: 1px solid #cdd4d0; background: #fff; color: var(--ink); font-size: 15px; font-weight: 400; }
 .admin-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 700px; }
 .admin-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .admin-list li { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--line); }
@@ -70,3 +70,17 @@
 .admin-quote-body .admin-notice { margin: 18px 0 0; }
 .admin-quote-actions { display: flex; align-items: flex-end; gap: 14px; margin-top: 18px; }
 .admin-quote-actions label { width: 200px; margin: 0; }
+
+/* Editor de variantes */
+.admin-option { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 14px; align-items: start; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.admin-option label { margin: 0; }
+.admin-option-actions { display: flex; flex-direction: column; gap: 8px; padding-top: 24px; }
+.admin form h3 { margin: 24px 0 8px; color: var(--ink); font-size: 15px; }
+.admin-combos { margin-top: 8px; }
+.admin-combos > .admin-check { margin-bottom: 8px; }
+.admin-combo-list { max-height: 320px; overflow-y: auto; margin-top: 10px; padding: 10px 14px; border: 1px solid var(--line); }
+.admin-combo-list .admin-check { margin: 6px 0; }
+@media (max-width: 680px) {
+  .admin-option { grid-template-columns: minmax(0, 1fr); }
+  .admin-option-actions { flex-direction: row; padding-top: 0; }
+}

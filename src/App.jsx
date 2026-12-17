@@ -27,7 +27,7 @@ const MENU = [
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [quoteOpen, setQuoteOpen] = useState(false)
-  const [quoteProduct, setQuoteProduct] = useState('')
+  const [quoteRequest, setQuoteRequest] = useState({})
   const catalog = usePublicCatalog()
   const { loaded } = catalog
   const location = useLocation()
@@ -42,8 +42,9 @@ function App() {
     else if (!location.initial) window.scrollTo({ top: 0, behavior })
   }, [location, loaded])
 
-  const openQuote = ({ product = '' } = {}) => {
-    setQuoteProduct(product)
+  // "configuration" y "quantity" llegan desde el selector de variantes de la ficha.
+  const openQuote = ({ product = '', configuration = '', quantity = '' } = {}) => {
+    setQuoteRequest({ product, configuration, quantity })
     setQuoteOpen(true)
   }
 
@@ -95,7 +96,7 @@ function App() {
 
       <a className="whatsapp" href={CONTACT.whatsappUrl} target="_blank" rel="noreferrer" aria-label="Contactar por WhatsApp"><img src="/whatsapp.svg" alt="" width="28" height="28" /></a>
 
-      {quoteOpen && <QuoteModal product={quoteProduct} onClose={() => setQuoteOpen(false)} />}
+      {quoteOpen && <QuoteModal {...quoteRequest} onClose={() => setQuoteOpen(false)} />}
     </>
   )
 }

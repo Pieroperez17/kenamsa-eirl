@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { DEFAULT_DRAWING } from '../../lib/drawings'
 import { fileToImage } from '../../lib/images'
+import { normalizeOptions } from '../../lib/productOptions'
 import { saveProduct } from './adminApi'
 import DrawingSelect from './DrawingSelect'
+import OptionsEditor from './OptionsEditor'
 
 const EMPTY = {
   id: '', code: '', name: '', categoryId: '', description: '', material: '', dimensions: '', thickness: '', finish: '',
-  applications: '', supply: '', specs: [], drawing: DEFAULT_DRAWING, images: [], featured: false, published: true,
+  applications: '', supply: '', specs: [], options: { attributes: [], combos: null, fields: [] }, drawing: DEFAULT_DRAWING, images: [], featured: false, published: true,
 }
 
 const SUPPLY = ['Fabricación propia', 'Distribución', 'Fabricación coordinada con proveedor']
@@ -49,9 +51,11 @@ export default function ProductForm({ item, catalog, defaultCategory, onCancel, 
     if (repeated) return setError(`El código ${code} ya lo usa "${repeated.name}".`)
     const specs = form.specs.map((spec) => ({ label: spec.label.trim(), value: spec.value.trim() })).filter((spec) => spec.label || spec.value)
     if (specs.some((spec) => !spec.label || !spec.value)) return setError('Cada especificación necesita un nombre y un valor.')
+    const options = normalizeOptions(form.options)
+    if (options.combos?.length === 0) return setError('Marca al menos una combinación que se venda, o elige "Todas las combinaciones".')
     setBusy(true)
     try {
-      await saveProduct({ ...form, name, code, specs })
+      await saveProduct({ ...form, name, code, specs, options })
       onSaved(`Se guardó "${name}".`)
     } catch (problem) {
       setError(problem.message)
@@ -115,6 +119,8 @@ export default function ProductForm({ item, catalog, defaultCategory, onCancel, 
         ))}
         <button type="button" onClick={() => set({ specs: [...form.specs, { label: '', value: '' }] })}>Agregar especificación</button>
       </fieldset>
+
+      <OptionsEditor value={form.options} onChange={(options) => set({ options })} />
 
       <label className="admin-check"><input type="checkbox" checked={form.published} onChange={(event) => set({ published: event.target.checked })} />Visible en la web</label>
       <label className="admin-check"><input type="checkbox" checked={form.featured} onChange={(event) => set({ featured: event.target.checked })} />Destacar en la página de inicio</label>

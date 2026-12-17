@@ -13,7 +13,7 @@ function whatsappUrl(phone) {
 
 function Quote({ quote, onStatus, onDelete }) {
   const whatsapp = whatsappUrl(quote.phone)
-  const rows = [['Tipo', quote.type], ['Producto', quote.product], ['Cantidad', quote.quantity], ['Entrega', quote.city], ['Requerimiento', quote.details]]
+  const rows = [['Tipo', quote.type], ['Producto', quote.product], ['Características', quote.configuration], ['Cantidad', quote.quantity], ['Entrega', quote.city], ['Requerimiento', quote.details]]
   return (
     <details className="admin-quote">
       <summary>

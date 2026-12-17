@@ -1,4 +1,6 @@
 // Forma de los datos del catálogo, compartida por la web, el panel y la API.
+import { normalizeOptions } from './productOptions.js'
+
 const text = (value) => (typeof value === 'string' ? value.trim() : '')
 const list = (value) => (Array.isArray(value) ? value : [])
 
@@ -29,6 +31,7 @@ export function normalizeProduct(item) {
     specs: list(item?.specs)
       .map((spec) => ({ label: text(spec?.label), value: text(spec?.value) }))
       .filter((spec) => spec.label && spec.value),
+    options: normalizeOptions(item?.options),
     drawing: text(item?.drawing),
     images: list(item?.images).map(text).filter(Boolean),
     featured: item?.featured === true,

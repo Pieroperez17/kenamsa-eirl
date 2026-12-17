@@ -64,3 +64,7 @@
 .quote-error { margin: 0; padding: 12px 34px; background: #fbe9e7; color: #8c2620; font-size: 14px; line-height: 1.5; }
 .quote-error a { color: inherit; font-weight: 700; }
 .quote-modal button:disabled { opacity: .6; cursor: progress; }
+
+.quote-config { padding: 14px 16px; border-radius: 10px; background: var(--green-soft); }
+.quote-config strong { color: #1b6439; font-size: 13px; }
+.quote-config p { margin: 6px 0 0; color: var(--ink); font-size: 14px; line-height: 1.6; white-space: pre-line; }

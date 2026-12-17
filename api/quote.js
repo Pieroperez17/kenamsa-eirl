@@ -15,9 +15,10 @@ const FIELDS = [
   ['email', 'Correo', 160, true],
   ['type', 'Tipo de solicitud', 80],
   ['product', 'Producto o categoría', 200],
+  ['configuration', 'Características elegidas', 1500],
   ['quantity', 'Cantidad', 120],
   ['city', 'Ciudad o región de entrega', 120],
-  ['details', 'Requerimiento', 5000, true],
+  ['details', 'Requerimiento', 5000],
 ]
 
 const escapeHtml = (value) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
@@ -35,6 +36,8 @@ function readFields(form) {
     if (required && !data[key]) throw new HttpError(400, `Falta completar: ${label}.`)
     if (data[key].length > max) throw new HttpError(400, `El campo ${label} es demasiado largo.`)
   }
+  // Si eligió las características en la ficha del producto, la descripción es opcional.
+  if (!data.details && !data.configuration) throw new HttpError(400, 'Falta completar: Requerimiento.')
   if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(data.email)) throw new HttpError(400, 'Revisa el correo electrónico.')
   return data
 }

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import Drawing from '../components/Drawing'
+import ProductOptions from '../components/ProductOptions'
 import { usePublicCatalog } from '../lib/hooks'
 import { CONTACT } from '../lib/contact'
+import { hasOptions } from '../lib/productOptions'
 import { categoryUrl } from '../lib/routes'
 import NotFound from './NotFound'
 
@@ -49,14 +51,20 @@ export default function ProductPage({ productId, onQuote }) {
           {product.code && <p className="product-code">Código {product.code}</p>}
           <h1>{product.name}</h1>
           <p className="product-description">{product.description}</p>
+          {hasOptions(product.options) ? (
+            <ProductOptions key={product.id} options={product.options} onQuote={(choice) => onQuote({ product: reference, ...choice })} />
+          ) : (
+            <div className="product-detail-actions">
+              <button className="button button-primary" type="button" onClick={() => onQuote({ product: reference })}>Solicitar cotización <b>→</b></button>
+            </div>
+          )}
+          <p className="product-whatsapp">
+            <a href={`${CONTACT.whatsappUrl}?text=${encodeURIComponent(`Hola, quisiera cotizar: ${reference}`)}`} target="_blank" rel="noreferrer">Consultar por WhatsApp</a>
+          </p>
           <h2>Especificaciones técnicas</h2>
           <dl className="spec-list">
             {rows.map(([label, value], index) => <div key={index}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
-          <div className="product-detail-actions">
-            <button className="button button-primary" type="button" onClick={() => onQuote({ product: reference })}>Solicitar cotización <b>→</b></button>
-            <a href={`${CONTACT.whatsappUrl}?text=${encodeURIComponent(`Hola, quisiera cotizar: ${reference}`)}`} target="_blank" rel="noreferrer">Consultar por WhatsApp</a>
-          </div>
         </div>
       </div>
     </section>

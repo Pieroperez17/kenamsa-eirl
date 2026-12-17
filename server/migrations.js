@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { normalizeCatalog } from '../src/lib/catalogModel.js'
 import { insertCategory, insertProduct } from './catalog.js'
+import { PRODUCT_UPDATES } from './catalog-updates.js'
 import { query, transaction } from './db.js'
 
 const MIGRATIONS = [
@@ -41,12 +42,25 @@ const MIGRATIONS = [
     id: '002-catalogo-inicial',
     statements: async () => {
       const seed = normalizeCatalog(JSON.parse(await readFile(new URL('./catalog-seed.json', import.meta.url), 'utf8')))
-      return [...seed.categories.map(insertCategory), ...seed.products.map(insertProduct)]
+      // La columna "options" llegó en 004; en una base nueva tiene que existir antes de cargar el catálogo.
+      return [
+        ["ALTER TABLE products ADD COLUMN IF NOT EXISTS options jsonb NOT NULL DEFAULT '{}'"],
+        ...seed.categories.map(insertCategory),
+        ...seed.products.map(insertProduct),
+      ]
     },
   },
   {
     id: '003-ciudad-de-entrega',
     statements: async () => [["ALTER TABLE quotes ADD COLUMN city text NOT NULL DEFAULT ''"]],
+  },
+  {
+    id: '004-variantes-y-fotos',
+    statements: async () => [
+      ["ALTER TABLE products ADD COLUMN IF NOT EXISTS options jsonb NOT NULL DEFAULT '{}'"],
+      ["ALTER TABLE quotes ADD COLUMN configuration text NOT NULL DEFAULT ''"],
+      ...(await PRODUCT_UPDATES()),
+    ],
   },
 ]
 

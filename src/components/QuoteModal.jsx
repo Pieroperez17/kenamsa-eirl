@@ -20,14 +20,14 @@ async function sendQuote(form) {
 
 // Si el correo falla, el cliente puede mandar lo mismo por WhatsApp sin volver a escribirlo.
 function whatsappUrl(form) {
-  const lines = [['Nombre', 'name'], ['Empresa', 'company'], ['Solicitud', 'type'], ['Producto', 'product'], ['Cantidad', 'quantity'], ['Entrega', 'city'], ['Requerimiento', 'details']]
+  const lines = [['Nombre', 'name'], ['Empresa', 'company'], ['Solicitud', 'type'], ['Producto', 'product'], ['Características', 'configuration'], ['Cantidad', 'quantity'], ['Entrega', 'city'], ['Requerimiento', 'details']]
     .map(([label, key]) => [label, form.get(key)?.trim().slice(0, 1200)])
     .filter(([, value]) => value)
     .map(([label, value]) => `${label}: ${value}`)
   return `${WHATSAPP}?text=${encodeURIComponent(['Hola, quisiera una cotización.', ...lines].join('\n'))}`
 }
 
-export default function QuoteModal({ product, onClose }) {
+export default function QuoteModal({ product, configuration = '', quantity = '', onClose }) {
   const [sending, setSending] = useState(false)
   const [reference, setReference] = useState('')
   const [failure, setFailure] = useState(null)
@@ -65,17 +65,24 @@ export default function QuoteModal({ product, onClose }) {
             </div>
             <form className="quote-form" onSubmit={submit}>
               <div className="quote-body">
+                {configuration && (
+                  <div className="quote-config">
+                    <strong>Características elegidas</strong>
+                    <p>{configuration}</p>
+                    <input type="hidden" name="configuration" value={configuration} />
+                  </div>
+                )}
                 <div className="form-grid">
                   <label className="quote-field">Nombre y apellidos *<input name="name" required maxLength="120" autoComplete="name" placeholder="Tu nombre" /></label>
                   <label className="quote-field">Empresa<input name="company" maxLength="160" autoComplete="organization" placeholder="Nombre de la empresa" /></label>
                   <label className="quote-field">Teléfono / WhatsApp *<input name="phone" type="tel" required maxLength="40" autoComplete="tel" placeholder="999 999 999" /></label>
                   <label className="quote-field">Correo *<input name="email" type="email" required maxLength="160" autoComplete="email" placeholder="correo@empresa.com" /></label>
                   <label className="quote-field">Tipo de solicitud<select name="type"><option>Cotización de producto</option><option>Fabricación bajo plano</option><option>Proyecto especial</option><option>Distribución y suministro</option></select></label>
-                  <label className="quote-field">Cantidad<input name="quantity" maxLength="120" placeholder="Ej. 50 unidades" /></label>
+                  <label className="quote-field">Cantidad<input name="quantity" maxLength="120" defaultValue={quantity} placeholder="Ej. 50 unidades" /></label>
                   <label className="quote-field">Producto o servicio<input name="product" maxLength="200" defaultValue={product} placeholder="Ej. Perfil metálico C" /></label>
                   <label className="quote-field">Ciudad o región de entrega<input name="city" maxLength="120" autoComplete="address-level2" placeholder="Ej. Lima" /></label>
                 </div>
-                <label className="quote-field">Descripción del requerimiento *<textarea name="details" required maxLength="5000" rows="4" placeholder="Cuéntanos lo que necesitas. Si las conoces, agrega dimensiones, espesor, material y acabado."></textarea></label>
+                <label className="quote-field">Descripción del requerimiento{configuration ? ' (opcional)' : ' *'}<textarea name="details" required={!configuration} maxLength="5000" rows="4" placeholder="Cuéntanos lo que necesitas. Si las conoces, agrega dimensiones, espesor, material y acabado."></textarea></label>
                 <FileDrop name="files" label="Planos, fotos o documentos" />
                 <input className="quote-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
               </div>
