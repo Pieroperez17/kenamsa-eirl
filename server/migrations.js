@@ -44,6 +44,10 @@ const MIGRATIONS = [
       return [...seed.categories.map(insertCategory), ...seed.products.map(insertProduct)]
     },
   },
+  {
+    id: '003-ciudad-de-entrega',
+    statements: async () => [["ALTER TABLE quotes ADD COLUMN city text NOT NULL DEFAULT ''"]],
+  },
 ]
 
 export async function migrate() {

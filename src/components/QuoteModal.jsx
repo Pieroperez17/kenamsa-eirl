@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import FileDrop from './FileDrop'
 
-const WHATSAPP = 'https://wa.me/51949093286'
+import { CONTACT } from '../lib/contact'
+
+const WHATSAPP = CONTACT.whatsappUrl
 
 async function sendQuote(form) {
   let response
@@ -18,7 +20,7 @@ async function sendQuote(form) {
 
 // Si el correo falla, el cliente puede mandar lo mismo por WhatsApp sin volver a escribirlo.
 function whatsappUrl(form) {
-  const lines = [['Nombre', 'name'], ['Empresa', 'company'], ['Solicitud', 'type'], ['Producto', 'product'], ['Cantidad', 'quantity'], ['Requerimiento', 'details']]
+  const lines = [['Nombre', 'name'], ['Empresa', 'company'], ['Solicitud', 'type'], ['Producto', 'product'], ['Cantidad', 'quantity'], ['Entrega', 'city'], ['Requerimiento', 'details']]
     .map(([label, key]) => [label, form.get(key)?.trim().slice(0, 1200)])
     .filter(([, value]) => value)
     .map(([label, value]) => `${label}: ${value}`)
@@ -53,26 +55,27 @@ export default function QuoteModal({ product, onClose }) {
             <span>✓</span>
             <h2 id="quote-title">Solicitud enviada</h2>
             <p>Tu número de solicitud es <strong>{reference}</strong>.<br />Te responderemos por correo o teléfono.</p>
-            <button className="button button-dark" type="button" onClick={onClose}>Cerrar</button>
+            <button className="button button-primary" type="button" onClick={onClose}>Cerrar</button>
           </div>
         ) : (
           <>
             <div className="quote-head">
               <h2 id="quote-title">Solicita tu cotización</h2>
-              <p>Cuéntanos qué necesitas y adjunta planos o fotos si los tienes.</p>
+              <p>Envíanos la información que tengas: no necesitas conocer todas las especificaciones.</p>
             </div>
             <form className="quote-form" onSubmit={submit}>
               <div className="quote-body">
                 <div className="form-grid">
                   <label className="quote-field">Nombre y apellidos *<input name="name" required maxLength="120" autoComplete="name" placeholder="Tu nombre" /></label>
                   <label className="quote-field">Empresa<input name="company" maxLength="160" autoComplete="organization" placeholder="Nombre de la empresa" /></label>
-                  <label className="quote-field">Teléfono *<input name="phone" type="tel" required maxLength="40" autoComplete="tel" placeholder="999 999 999" /></label>
+                  <label className="quote-field">Teléfono / WhatsApp *<input name="phone" type="tel" required maxLength="40" autoComplete="tel" placeholder="999 999 999" /></label>
                   <label className="quote-field">Correo *<input name="email" type="email" required maxLength="160" autoComplete="email" placeholder="correo@empresa.com" /></label>
                   <label className="quote-field">Tipo de solicitud<select name="type"><option>Cotización de producto</option><option>Fabricación bajo plano</option><option>Proyecto especial</option><option>Distribución y suministro</option></select></label>
                   <label className="quote-field">Cantidad<input name="quantity" maxLength="120" placeholder="Ej. 50 unidades" /></label>
+                  <label className="quote-field">Producto o servicio<input name="product" maxLength="200" defaultValue={product} placeholder="Ej. Perfil metálico C" /></label>
+                  <label className="quote-field">Ciudad o región de entrega<input name="city" maxLength="120" autoComplete="address-level2" placeholder="Ej. Lima" /></label>
                 </div>
-                <label className="quote-field">Producto o categoría<input name="product" maxLength="200" defaultValue={product} placeholder="Ej. Perfil metálico C" /></label>
-                <label className="quote-field">Requerimiento *<textarea name="details" required maxLength="5000" rows="4" placeholder="Dimensiones, material, acabado y especificaciones"></textarea></label>
+                <label className="quote-field">Descripción del requerimiento *<textarea name="details" required maxLength="5000" rows="4" placeholder="Cuéntanos lo que necesitas. Si las conoces, agrega dimensiones, espesor, material y acabado."></textarea></label>
                 <FileDrop name="files" label="Planos, fotos o documentos" />
                 <input className="quote-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
               </div>
@@ -81,7 +84,7 @@ export default function QuoteModal({ product, onClose }) {
               )}
               <div className="quote-foot">
                 <p>* Campos obligatorios</p>
-                <button className="button button-dark" type="submit" disabled={sending}>{sending ? 'Enviando…' : <>Enviar solicitud <b>→</b></>}</button>
+                <button className="button button-primary" type="submit" disabled={sending}>{sending ? 'Enviando…' : <>Enviar solicitud <b>→</b></>}</button>
               </div>
             </form>
           </>

@@ -21,7 +21,7 @@ export default function CategoryPage({ categoryId, onQuote }) {
             <nav className="breadcrumbs" aria-label="Ruta"><a href="/inicio">Inicio</a> / <a href="/productos">Productos</a></nav>
             <h1>{category.name}</h1>
             <p>{category.description}</p>
-            <button className="button button-dark" type="button" onClick={quoteCategory}>Solicitar cotización <b>→</b></button>
+            <button className="button button-primary" type="button" onClick={quoteCategory}>Solicitar cotización <b>→</b></button>
           </div>
           <div className="category-hero-visual">
             {category.image ? <img src={category.image} alt="" /> : <Drawing type={category.drawing} />}
@@ -43,7 +43,7 @@ export default function CategoryPage({ categoryId, onQuote }) {
           <div className="catalog-empty">
             <h2>Cuéntanos qué necesitas</h2>
             <p>Aún no hay fichas publicadas en esta categoría. Envíanos tu requerimiento y evaluamos alternativas de fabricación o suministro.</p>
-            <button className="button button-dark" type="button" onClick={quoteCategory}>Enviar requerimiento <b>→</b></button>
+            <button className="button button-primary" type="button" onClick={quoteCategory}>Enviar requerimiento <b>→</b></button>
           </div>
         )}
       </section>

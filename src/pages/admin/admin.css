@@ -6,19 +6,19 @@
 .admin button.danger { color: #a5302a; }
 .admin-head { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
 .admin-head p { margin: 0; color: var(--muted); }
-.admin-info { display: flex; justify-content: space-between; align-items: center; gap: 16px 30px; flex-wrap: wrap; margin: 26px 0; padding: 16px 18px; background: #e8f3f2; font-size: 14px; line-height: 1.5; }
+.admin-info { display: flex; justify-content: space-between; align-items: center; gap: 16px 30px; flex-wrap: wrap; margin: 26px 0; padding: 16px 18px; background: var(--green-soft); font-size: 14px; line-height: 1.5; }
 .admin-info p { flex: 1 1 360px; margin: 0; }
 .admin-info div { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-notice { margin: 0 0 20px; padding: 12px 16px; background: #dff3ec; color: #07585d; font-size: 14px; }
+.admin-notice { margin: 0 0 20px; padding: 12px 16px; background: var(--green-soft); color: #1b6439; font-size: 14px; }
 .admin-notice.error { background: #fbe9e7; color: #8c2620; }
 .admin-tabs { display: flex; gap: 8px; margin-bottom: 22px; }
 .admin .admin-tabs button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.admin label { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; color: #465661; font-size: 13px; font-weight: 700; }
-.admin input:not([type='checkbox']), .admin textarea, .admin select { width: 100%; padding: 11px 12px; border: 1px solid #c9d3d8; background: #fff; color: var(--ink); font-size: 15px; font-weight: 400; }
+.admin label { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; color: #4c5651; font-size: 13px; font-weight: 700; }
+.admin input:not([type='checkbox']), .admin textarea, .admin select { width: 100%; padding: 11px 12px; border: 1px solid #cdd4d0; background: #fff; color: var(--ink); font-size: 15px; font-weight: 400; }
 .admin-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 700px; }
 .admin-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .admin-list li { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.admin-thumb { flex: none; width: 84px; height: 62px; padding: 8px; background: #eef2f4; }
+.admin-thumb { flex: none; width: 84px; height: 62px; padding: 8px; background: var(--gray); }
 .admin-thumb:has(img) { padding: 0; }
 .admin-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .admin-item { flex: 1; min-width: 0; }
@@ -60,8 +60,8 @@
 .admin-quote summary { display: flex; align-items: center; gap: 18px; padding: 16px 0; cursor: pointer; list-style: none; }
 .admin-quote summary::-webkit-details-marker { display: none; }
 .admin-quote summary:hover strong { color: var(--green-dark); }
-.admin-status { flex: none; padding: 6px 11px; border-radius: 20px; background: #eef2f4; color: #465661; font-size: 12px; font-weight: 700; }
-.admin-status.new { background: #dff3ec; color: #07585d; }
+.admin-status { flex: none; padding: 6px 11px; border-radius: 20px; background: var(--gray); color: #4c5651; font-size: 12px; font-weight: 700; }
+.admin-status.new { background: var(--green-soft); color: #1b6439; }
 .admin-quote-body { max-width: 760px; padding: 4px 0 26px; }
 .admin-quote-body p { margin: 0 0 18px; font-size: 14px; line-height: 1.7; }
 .admin-quote-body a { color: var(--green-dark); }

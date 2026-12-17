@@ -16,6 +16,7 @@ const FIELDS = [
   ['type', 'Tipo de solicitud', 80],
   ['product', 'Producto o categoría', 200],
   ['quantity', 'Cantidad', 120],
+  ['city', 'Ciudad o región de entrega', 120],
   ['details', 'Requerimiento', 5000, true],
 ]
 
@@ -104,8 +105,8 @@ export const POST = route(async (request) => {
   await limitRequests(request)
 
   const saved = await attempt(reference, () => query(
-    `INSERT INTO quotes (reference, name, company, phone, email, type, product, quantity, details, file_names)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    `INSERT INTO quotes (reference, ${FIELDS.map(([key]) => key).join(', ')}, file_names)
+     VALUES ($1, ${FIELDS.map((_, i) => `$${i + 2}`).join(', ')}, $${FIELDS.length + 2})`,
     [reference, ...FIELDS.map(([key]) => data[key]), JSON.stringify(files.map((file) => file.filename))],
   ))
   const sent = await attempt(reference, () => sendEmail(reference, data, files))

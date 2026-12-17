@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Drawing from '../components/Drawing'
 import { usePublicCatalog } from '../lib/hooks'
+import { CONTACT } from '../lib/contact'
 import { categoryUrl } from '../lib/routes'
 import NotFound from './NotFound'
 
@@ -53,8 +54,8 @@ export default function ProductPage({ productId, onQuote }) {
             {rows.map(([label, value], index) => <div key={index}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
           <div className="product-detail-actions">
-            <button className="button button-dark" type="button" onClick={() => onQuote({ product: reference })}>Solicitar cotización <b>→</b></button>
-            <a href={`https://wa.me/51949093286?text=${encodeURIComponent(`Hola, quisiera cotizar: ${reference}`)}`} target="_blank" rel="noreferrer">Consultar por WhatsApp</a>
+            <button className="button button-primary" type="button" onClick={() => onQuote({ product: reference })}>Solicitar cotización <b>→</b></button>
+            <a href={`${CONTACT.whatsappUrl}?text=${encodeURIComponent(`Hola, quisiera cotizar: ${reference}`)}`} target="_blank" rel="noreferrer">Consultar por WhatsApp</a>
           </div>
         </div>
       </div>

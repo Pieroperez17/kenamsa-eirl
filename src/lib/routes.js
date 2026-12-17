@@ -1,5 +1,5 @@
 // Secciones de la página de inicio: cada una tiene su propia dirección (/nosotros, /servicios...).
-const SECTIONS = ['inicio', 'nosotros', 'productos', 'servicios', 'contacto']
+const SECTIONS = ['inicio', 'productos', 'servicios', 'sectores', 'soluciones', 'infraestructura', 'nosotros', 'contacto']
 
 export function parseRoute(path) {
   const [first = 'inicio', categoryId, productId, ...rest] = path.split('/').filter(Boolean)
