@@ -77,3 +77,25 @@ export async function coverUpdates() {
   }
   return statements
 }
+
+/** Migración 012: foto de la canaleta blanca, si nadie le asignó otra desde el panel. */
+export async function whiteGutterPhoto() {
+  const [row] = await query("SELECT * FROM products WHERE id = 'canaleta-metalica'")
+  if (!row) return []
+  const before = normalizeProduct(row)
+  const white = photo('canaleta-blanca')
+  const { options, images } = normalizeProduct({
+    ...before,
+    images: [...new Set([...before.images, white])],
+    options: {
+      ...before.options,
+      attributes: before.options.attributes.map((attribute) => (attribute.name === 'Color'
+        ? { ...attribute, photos: { Blanco: white, ...attribute.photos } }
+        : attribute)),
+    },
+  })
+  return [[
+    "UPDATE products SET options = $1::jsonb, images = $2::jsonb, updated_at = now() WHERE id = 'canaleta-metalica'",
+    [JSON.stringify(options), JSON.stringify(images)],
+  ]]
+}

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { normalizeCatalog } from '../src/lib/catalogModel.js'
 import { insertCategory, insertProduct } from './catalog.js'
 import { PRODUCT_UPDATES } from './catalog-updates.js'
-import { coverUpdates } from './catalog-covers.js'
+import { coverUpdates, whiteGutterPhoto } from './catalog-covers.js'
 import { photoUpdates } from './catalog-photos.js'
 import { query, transaction } from './db.js'
 
@@ -138,6 +138,7 @@ const MIGRATIONS = [
       ]],
     ],
   },
+  { id: '012-foto-de-canaleta-blanca', statements: whiteGutterPhoto },
 ]
 
 export async function migrate() {
