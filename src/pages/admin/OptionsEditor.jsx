@@ -118,8 +118,15 @@ export default function OptionsEditor({ value, onChange }) {
         </div>
       )}
 
+      {clean.attributes.length > 0 && (
+        <label className="admin-check">
+          <input type="checkbox" checked={value.simple === true} onChange={(event) => set({ simple: event.target.checked })} />
+          Ficha simple: solo los selectores y los botones, sin especificaciones técnicas ni cantidad
+        </label>
+      )}
+
       <h3>Datos que escribe el cliente</h3>
-      <p className="admin-hint">Campos numéricos, como la longitud requerida. La cantidad siempre se pide.</p>
+      <p className="admin-hint">Campos numéricos, como la longitud requerida. La cantidad se pide siempre, salvo en la ficha simple.</p>
       {fields.map((field, index) => (
         <div className="admin-spec" key={index}>
           <label>Campo<input placeholder="Ej. Longitud requerida" value={field.label} onChange={(event) => setField(index, { label: event.target.value })} /></label>

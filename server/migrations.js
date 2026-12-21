@@ -87,6 +87,24 @@ const MIGRATIONS = [
         WHERE id = 'viga-h' AND description = 'Viga de sección H para elementos estructurales.'`],
     ],
   },
+  {
+    id: '008-selectores-de-perfiles',
+    statements: async () => [
+      [`UPDATE products SET options = $1::jsonb, updated_at = now()
+        WHERE id IN ('perfil-metalico-c', 'perfil-metalico-u', 'perfil-metalico-z', 'perfil-metalico-omega', 'perfil-especial-bajo-plano')
+          AND jsonb_array_length(coalesce(options->'attributes', '[]'::jsonb)) = 0`,
+      [JSON.stringify({
+        attributes: [
+          { name: 'Espesor', values: ['2 mm', '2.5 mm', '3 mm', '4.5 mm', '6 mm', '8 mm'] },
+          { name: 'Material', values: ['Acero galvanizado', 'Acero LAC negro ASTM A36'] },
+          { name: 'Longitud', values: ['2.40 metros', '6.00 metros'] },
+        ],
+        combos: null,
+        fields: [],
+        simple: true,
+      })]],
+    ],
+  },
 ]
 
 export async function migrate() {

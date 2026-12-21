@@ -53,7 +53,7 @@ export default function ProductPage({ productId, onQuote }) {
               </p>
             </>
           )}
-          {rows.length > 0 && (
+          {rows.length > 0 && !product.options.simple && (
             <>
               <h2>Especificaciones técnicas</h2>
               <dl className="spec-list">

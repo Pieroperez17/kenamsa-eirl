@@ -7,6 +7,7 @@
 //   fields: [{ label: 'Longitud requerida', unit: 'm' }],
 //   stock: [{ combo: ['6 m', '2.0 mm'], status: 'available' | 'out', updated: '2026-12-20' }],
 //          // solo si se controla el stock; una combinación que no figura está sin actualizar
+//   simple: true,   // la ficha muestra solo los selectores y los botones
 // }
 export const LIMITS = { attributes: 6, values: 40, combos: 500, fields: 6 }
 
@@ -30,6 +31,7 @@ export function normalizeOptions(raw) {
     : null
   const options = { attributes, combos: attributes.length > 0 ? combos : null, fields }
   if (Array.isArray(raw?.stock) && attributes.length > 0) options.stock = normalizeStock(raw.stock, options)
+  if (raw?.simple === true && attributes.length > 0) options.simple = true
   return options
 }
 
