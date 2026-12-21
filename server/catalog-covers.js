@@ -99,3 +99,44 @@ export async function whiteGutterPhoto() {
     [JSON.stringify(options), JSON.stringify(images)],
   ]]
 }
+
+const STEEL = 'Acero LAC negro ASTM A36'
+const SUPPORT = {
+  id: 'soporte-para-canaleta',
+  name: 'Soporte metálico para canaletas de desfogue',
+  categoryId: 'coberturas-metalicas',
+  subcategory: 'Accesorios para canaletas',
+  description: [
+    'Soporte metálico fabricado en acero LAC negro ASTM A36, diseñado para servir de apoyo y sostén a las canaletas de desfogue utilizadas en sistemas de cobertura metálica.',
+    'La canaleta se coloca directamente sobre este soporte, cuya función es mantenerla estable y proporcionar el apoyo necesario para su instalación y funcionamiento.',
+  ].join('\n\n'),
+  material: STEEL,
+  applications: 'Soporte de canaletas de desfogue en sistemas de cobertura metálica.',
+  specs: [
+    { label: 'Espesor estándar', value: '1.5 mm' },
+    { label: 'Dimensiones', value: 'Personalizadas según los requerimientos del cliente.' },
+    { label: 'Diseño', value: 'Fabricación de acuerdo con la geometría y medidas solicitadas.' },
+  ],
+  drawing: 'perfil-u',
+  images: [photo('soporte-canaleta')],
+  options: {
+    attributes: [{ name: 'Material', values: [STEEL] }, { name: 'Espesor', values: ['1.5 mm'] }],
+    combos: null,
+    fields: [{ label: 'Largo', unit: 'mm' }, { label: 'Ancho', unit: 'mm' }, { label: 'Altura', unit: 'mm' }],
+    specs: true,
+  },
+}
+
+/** Migración 013: publica el soporte, que ya existía como borrador oculto con su foto. */
+export async function gutterSupport() {
+  const item = normalizeProduct(SUPPORT)
+  const [row] = await query('SELECT id FROM products WHERE id = $1', [item.id])
+  if (!row) return [insertProduct(item)]
+  return [[
+    `UPDATE products SET name = $2, category_id = $3, subcategory = $4, description = $5, material = $6, applications = $7,
+       specs = $8::jsonb, options = $9::jsonb, images = CASE WHEN images = '[]'::jsonb THEN $10::jsonb ELSE images END,
+       published = true, updated_at = now() WHERE id = $1`,
+    [item.id, item.name, item.categoryId, item.subcategory, item.description, item.material, item.applications,
+      JSON.stringify(item.specs), JSON.stringify(item.options), JSON.stringify(item.images)],
+  ]]
+}

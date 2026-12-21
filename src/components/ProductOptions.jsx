@@ -17,7 +17,7 @@ const ICONS = {
 // «el Perfil», «la Viga», «las Coberturas»; si la palabra no lo deja claro, va sin artículo.
 function withArticle(name) {
   const word = name.split(' ')[0].toLowerCase()
-  const article = [[/as$/, 'las'], [/s$/, 'los'], [/a$/, 'la'], [/[lo]$/, 'el']].find(([ending]) => ending.test(word))?.[1]
+  const article = [[/as$/, 'las'], [/s$/, 'los'], [/a$/, 'la'], [/[lo]$|^soporte$/, 'el']].find(([ending]) => ending.test(word))?.[1]
   return article ? `${article} ${name}` : name
 }
 

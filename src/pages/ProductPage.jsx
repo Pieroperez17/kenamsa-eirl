@@ -30,7 +30,7 @@ export default function ProductPage({ productId, onQuote }) {
   return (
     <section className="container product-page">
       <nav className="breadcrumbs" aria-label="Ruta">
-        <a href="/inicio">Inicio</a> / <a href="/productos">Productos</a> / <a href={categoryUrl(category)}>{category.name}</a>
+        <a href="/inicio">Inicio</a> / <a href="/productos">Productos</a> / <a href={categoryUrl(category)}>{category.name}</a>{product.subcategory && ` / ${product.subcategory}`}
       </nav>
       <div className="product-detail">
         {product.images.length > 0

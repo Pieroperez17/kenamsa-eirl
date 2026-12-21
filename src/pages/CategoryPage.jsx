@@ -13,6 +13,10 @@ export default function CategoryPage({ categoryId, onQuote }) {
   const category = categories.find((item) => item.id === categoryId)
   if (!category) return <NotFound message="No encontramos esta categoría" />
   const items = products.filter((product) => product.categoryId === category.id)
+  // Primero los productos sin subcategoría; después, un grupo por cada una.
+  const groups = [...new Set(['', ...items.map((product) => product.subcategory)])]
+    .map((name) => ({ name, items: items.filter((product) => product.subcategory === name) }))
+    .filter((group) => group.items.length > 0)
   const extras = CATEGORY_EXTRAS[category.id] ?? {}
   const quoteCategory = () => onQuote({ product: category.name })
 
@@ -52,9 +56,14 @@ export default function CategoryPage({ categoryId, onQuote }) {
             </div>
           )}
           {items.length > 0 ? (
-            <div className="product-grid">
-              {items.map((product) => <ProductCard key={product.id} product={product} compact={extras.compact} onQuote={onQuote} />)}
-            </div>
+            groups.map((group) => (
+              <div className="product-group" key={group.name}>
+                {group.name && <h2>{group.name}</h2>}
+                <div className="product-grid">
+                  {group.items.map((product) => <ProductCard key={product.id} product={product} compact={extras.compact} onQuote={onQuote} />)}
+                </div>
+              </div>
+            ))
           ) : (
             <div className="catalog-empty">
               <h2>Cuéntanos qué necesitas</h2>

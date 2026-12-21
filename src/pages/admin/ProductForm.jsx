@@ -7,7 +7,7 @@ import DrawingSelect from './DrawingSelect'
 import OptionsEditor from './OptionsEditor'
 
 const EMPTY = {
-  id: '', code: '', name: '', categoryId: '', description: '', material: '', dimensions: '', thickness: '', finish: '',
+  id: '', code: '', name: '', categoryId: '', subcategory: '', description: '', material: '', dimensions: '', thickness: '', finish: '',
   applications: '', supply: '', specs: [], options: { attributes: [], combos: null, fields: [] }, drawing: DEFAULT_DRAWING, images: [], featured: false, published: true,
 }
 
@@ -72,6 +72,10 @@ export default function ProductForm({ item, catalog, defaultCategory, onCancel, 
         <label>Categoría
           <select {...field('categoryId')}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select>
         </label>
+        <label>Subcategoría (opcional)<input list="subcategorias" placeholder="Ej. Accesorios para canaletas" {...field('subcategory')} /></label>
+        <datalist id="subcategorias">
+          {[...new Set(products.filter((product) => product.categoryId === form.categoryId).map((product) => product.subcategory))].filter(Boolean).map((name) => <option key={name} value={name} />)}
+        </datalist>
         <label>Modalidad de suministro
           <select {...field('supply')}>
             <option value="">Sin indicar</option>

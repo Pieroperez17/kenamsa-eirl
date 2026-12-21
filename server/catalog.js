@@ -5,11 +5,11 @@ import { removePhotos } from './storage.js'
 
 const PRODUCT_COLUMNS = [
   'id', 'category_id', 'code', 'name', 'description', 'material', 'dimensions', 'thickness', 'finish',
-  'applications', 'supply', 'specs', 'options', 'drawing', 'images', 'featured', 'published',
+  'applications', 'supply', 'specs', 'options', 'drawing', 'images', 'featured', 'published', 'subcategory',
 ]
 const productValues = (item) => [
   item.id, item.categoryId, item.code, item.name, item.description, item.material, item.dimensions, item.thickness, item.finish,
-  item.applications, item.supply, JSON.stringify(item.specs), JSON.stringify(item.options), item.drawing, JSON.stringify(item.images), item.featured, item.published,
+  item.applications, item.supply, JSON.stringify(item.specs), JSON.stringify(item.options), item.drawing, JSON.stringify(item.images), item.featured, item.published, item.subcategory,
 ]
 const categoryValues = (item) => [item.id, item.name, item.description, item.drawing, item.image, item.published]
 

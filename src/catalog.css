@@ -198,3 +198,6 @@
 .product-info-card .spec-list div:last-child { border-bottom: 0; padding-bottom: 0; }
 .product-info-card .spec-list dt { color: var(--ink); font-weight: 700; }
 .product-info-card .spec-list dd { font-weight: 400; }
+.product-group + .product-group { margin-top: 36px; }
+.product-group h2 { margin: 0 0 16px; color: var(--ink); font-size: 22px; line-height: 1.2; }
+.product-info .product-summary { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }

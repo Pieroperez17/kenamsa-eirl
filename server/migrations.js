@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { normalizeCatalog } from '../src/lib/catalogModel.js'
 import { insertCategory, insertProduct } from './catalog.js'
 import { PRODUCT_UPDATES } from './catalog-updates.js'
-import { coverUpdates, whiteGutterPhoto } from './catalog-covers.js'
+import { coverUpdates, gutterSupport, whiteGutterPhoto } from './catalog-covers.js'
 import { photoUpdates } from './catalog-photos.js'
 import { query, transaction } from './db.js'
 
@@ -44,8 +44,9 @@ const MIGRATIONS = [
     id: '002-catalogo-inicial',
     statements: async () => {
       const seed = normalizeCatalog(JSON.parse(await readFile(new URL('./catalog-seed.json', import.meta.url), 'utf8')))
-      // La columna "options" llegó en 004; en una base nueva tiene que existir antes de cargar el catálogo.
+      // Las columnas "options" y "subcategory" llegaron en 004 y 013; en una base nueva tienen que existir antes de cargar el catálogo.
       return [
+        ["ALTER TABLE products ADD COLUMN IF NOT EXISTS subcategory text NOT NULL DEFAULT ''"],
         ["ALTER TABLE products ADD COLUMN IF NOT EXISTS options jsonb NOT NULL DEFAULT '{}'"],
         ...seed.categories.map(insertCategory),
         ...seed.products.map(insertProduct),
@@ -139,6 +140,13 @@ const MIGRATIONS = [
     ],
   },
   { id: '012-foto-de-canaleta-blanca', statements: whiteGutterPhoto },
+  {
+    id: '013-subcategorias-y-soporte-para-canaletas',
+    statements: async () => [
+      ["ALTER TABLE products ADD COLUMN IF NOT EXISTS subcategory text NOT NULL DEFAULT ''"],
+      ...(await gutterSupport()),
+    ],
+  },
 ]
 
 export async function migrate() {

@@ -33,6 +33,7 @@ export function normalizeProduct(item) {
     code: text(item?.code),
     name: text(item?.name),
     categoryId: text(item?.categoryId),
+    subcategory: text(item?.subcategory),
     description: text(item?.description),
     material: text(item?.material),
     dimensions: text(item?.dimensions),
