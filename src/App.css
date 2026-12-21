@@ -75,7 +75,7 @@ html { scroll-padding-top: 78px; }
 .service-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); }
 .service-card:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1fr; }
 .service-visual { height: 170px; display: grid; place-items: center; overflow: hidden; background: var(--green-soft); }
-.service-card:first-child .service-visual { height: 300px; }
+.service-card:first-child .service-visual { height: 420px; }
 .service-visual img { width: 100%; height: 100%; object-fit: cover; }
 .service-visual svg { height: 84px; fill: none; stroke: var(--green-dark); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .service-copy { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px; }
@@ -207,7 +207,7 @@ footer { background: var(--ink); color: #fff; }
   .split-copy h2, .section-heading h2, .infra-copy h2, .contact-copy h2 { font-size: 32px; letter-spacing: -1px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 18px; }
   .service-card:first-child { display: flex; }
-  .service-card:first-child .service-visual { height: 200px; }
+  .service-card:first-child .service-visual { height: 240px; }
   .service-card:first-child .service-copy { padding: 20px; }
   .solution-cta { flex-direction: column; align-items: flex-start; padding: 22px; }
   .service-grid, .sector-grid, .solution-grid, .equipment-list { grid-template-columns: minmax(0, 1fr); }

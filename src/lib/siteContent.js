@@ -4,9 +4,9 @@ const solution = (file) => `/images/soluciones/${file}.jpg`
 // "icon" se usa mientras no haya una fotografía propia del proceso.
 export const SERVICES = [
   {
-    title: 'Corte con guillotina y plegado de planchas',
+    title: 'Servicio de procesamiento de corte y plegado de planchas',
     text: 'Corte recto y plegado de planchas metálicas para perfiles, canales, soportes y piezas dobladas. Trabajamos con tu material o con el que suministramos.',
-    image: '/images/productos/piezas-especiales-2.jpg', action: 'Consultar servicio',
+    image: '/images/servicios/corte-plegado.jpg', action: 'Consultar servicio',
   },
   {
     title: 'Corte láser',
