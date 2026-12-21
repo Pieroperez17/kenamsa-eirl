@@ -1,6 +1,8 @@
 import CategoryGrid from '../components/CategoryGrid'
+import Drawing from '../components/Drawing'
 import ProductCard from '../components/ProductCard'
 import { CONTACT } from '../lib/contact'
+import { SERVICES, SOLUTIONS, STEPS, VALUES } from '../lib/siteContent'
 
 // Textos del plan del cliente. No se publican capacidades, medidas ni datos de planta sin confirmar.
 const LINES = [
@@ -16,17 +18,6 @@ const QUICK_LINKS = [
   ['/soluciones', 'Soluciones especiales', 'Lo que podemos desarrollar'],
 ]
 
-const SERVICES = [
-  ['Corte láser', 'Corte de planchas y piezas metálicas según diseño o requerimiento.'],
-  ['Corte con guillotina', 'Corte de planchas metálicas en las dimensiones requeridas.'],
-  ['Plegado de planchas', 'Conformado y plegado de piezas metálicas.'],
-  ['Soldadura MIG, TIG y láser', 'Uniones y fabricación de componentes metálicos.'],
-  ['Pintura electrostática', 'Acabado y protección superficial de componentes.'],
-  ['Estructuras metálicas', 'Fabricación de estructuras y componentes para proyectos.'],
-  ['Diseño y fabricación según requerimiento', 'Desarrollo de productos a partir de planos, muestras, fotografías o especificaciones.'],
-  ['Fabricación especializada coordinada', 'Gestión de procesos complementarios mediante proveedores especializados.', 'Coordinado con terceros'],
-]
-
 const SECTORS = [
   ['Minería y mantenimiento', 'Estructuras, componentes y piezas bajo plano para mantenimiento, además de perfiles y planchas.'],
   ['Construcción y arquitectura', 'Perfiles, vigas, coberturas metálicas y estructuras para obra.'],
@@ -39,15 +30,6 @@ const SECTORS = [
   ['Contratistas y mantenimiento', 'Suministro de materiales y fabricación para contratistas, empresas de mantenimiento y centros comerciales.'],
 ]
 
-const SOLUTIONS = [
-  ['Lockers metálicos y gabinetes', 'Para vestuarios, oficinas y planta.'],
-  ['Estanterías industriales y racks', 'Para almacenes y centros de distribución.'],
-  ['Mesas de trabajo y carros de transporte', 'Para talleres, líneas de producción y almacenes.'],
-  ['Góndolas y mobiliario comercial', 'Para tiendas y espacios de venta.'],
-  ['Estructuras modulares para agroindustria', 'Soluciones adaptadas a cada operación.'],
-  ['Componentes y productos especiales bajo plano', 'Piezas metálicas según tu diseño o muestra.'],
-]
-
 const EQUIPMENT = [
   ['Plegadora industrial', 'Conformado y plegado de planchas.'],
   ['Guillotina', 'Corte recto de planchas metálicas.'],
@@ -56,13 +38,6 @@ const EQUIPMENT = [
   ['Horno de pintura electrostática', 'Acabado y protección superficial.'],
   ['Rolladora', 'Curvado de planchas y perfiles.'],
   ['Prensa hidráulica', 'Conformado y prensado de piezas.'],
-]
-
-const STEPS = [
-  ['01', 'Evaluamos', 'Revisamos requerimientos, planos, cantidades y especificaciones.'],
-  ['02', 'Definimos', 'Identificamos materiales, procesos y proveedores adecuados.'],
-  ['03', 'Fabricamos', 'Ejecutamos internamente o coordinamos procesos especializados.'],
-  ['04', 'Entregamos', 'Verificamos y coordinamos el despacho según lo acordado.'],
 ]
 
 function Heading({ kicker, title, accent, children }) {
@@ -140,17 +115,26 @@ export default function HomePage({ catalog, onQuote }) {
 
       <section className="section section-gray" id="servicios">
         <div className="container">
-          <Heading kicker="SERVICIOS METALMECÁNICOS" title="Procesos para fabricar" accent="lo que necesitas." />
+          <Heading kicker="SERVICIOS METALMECÁNICOS" title="Procesamos y fabricamos" accent="lo que tu empresa necesita.">
+            <button className="button button-primary" type="button" onClick={() => onQuote()}>Solicitar cotización <b>→</b></button>
+          </Heading>
           <div className="service-grid">
-            {SERVICES.map(([title, text, note]) => (
-              <article className="service-card" key={title}>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                {note && <span className="tag">{note}</span>}
+            {SERVICES.map((service) => (
+              <article className="service-card" key={service.title}>
+                <div className="service-visual">
+                  {service.image
+                    ? <img src={service.image} alt="" loading="lazy" />
+                    : <svg viewBox="0 0 66 64" aria-hidden="true"><path d={service.icon} /></svg>}
+                </div>
+                <div className="service-copy">
+                  <h3>{service.title}</h3>
+                  <p>{service.text}</p>
+                  <button className="button button-outline-dark" type="button" onClick={() => onQuote({ product: `Servicio: ${service.title}` })}>{service.action}</button>
+                </div>
               </article>
             ))}
           </div>
-          <p className="section-note">El alcance de cada servicio (materiales, espesores y dimensiones) se confirma al evaluar tu requerimiento.</p>
+          <p className="section-note">Atendemos servicios metalmecánicos por volumen y producción por lotes. Las cantidades mínimas, materiales, espesores y condiciones de atención se evalúan según las características de cada requerimiento.</p>
         </div>
       </section>
 
@@ -170,19 +154,33 @@ export default function HomePage({ catalog, onQuote }) {
 
       <section className="section section-gray" id="soluciones">
         <div className="container">
-          <Heading kicker="SOLUCIONES QUE PODEMOS DESARROLLAR" title="Ideas de lo que podemos" accent="fabricar o gestionar.">
-            <button className="button button-primary" type="button" onClick={() => onQuote()}>Presentar un proyecto <b>→</b></button>
-          </Heading>
-          <div className="solution-grid">
-            {SOLUTIONS.map(([title, text]) => (
-              <article className="solution-card" key={title}>
-                <span className="tag">Referencia ilustrativa</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
+          <Heading kicker="SOLUCIONES QUE PODEMOS DESARROLLAR" title="Ideas de lo que podemos" accent="fabricar o gestionar." />
+          {SOLUTIONS.map(([group, items]) => (
+            <div className="solution-group" key={group}>
+              <h3>{group}</h3>
+              <div className="solution-grid">
+                {items.map((item) => (
+                  <article className="solution-card" key={item.title}>
+                    <div className={item.contain ? 'solution-visual contain' : 'solution-visual'}>
+                      {item.image ? <img src={item.image} alt="" loading="lazy" /> : <Drawing type={item.drawing} />}
+                      <span className="tag">Referencia ilustrativa</span>
+                    </div>
+                    <h4>{item.title}</h4>
+                    <p>{item.text}</p>
+                    <button type="button" onClick={() => onQuote({ product: item.title })}>Consultar <b>→</b></button>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ))}
+          <p className="section-note">Son ejemplos de soluciones que podemos evaluar, desarrollar, fabricar o gestionar con proveedores; no corresponden a proyectos ejecutados.</p>
+          <div className="solution-cta">
+            <div>
+              <h3>¿Tienes un requerimiento diferente?</h3>
+              <p>Cuéntanos tu proyecto, aunque esté fuera de lo convencional.</p>
+            </div>
+            <button className="button button-primary" type="button" onClick={() => onQuote()}>Presentar mi proyecto <b>→</b></button>
           </div>
-          <p className="section-note">Estos son ejemplos de productos que podemos fabricar, comercializar o gestionar; no corresponden a proyectos ejecutados.</p>
         </div>
       </section>
 
@@ -205,27 +203,43 @@ export default function HomePage({ catalog, onQuote }) {
       <section className="section" id="nosotros">
         <div className="container split">
           <div className="split-copy">
-            <p className="section-kicker">NOSOTROS</p>
-            <h2>Una empresa peruana de <span>soluciones metalmecánicas.</span></h2>
-            <p>KENAMSA E.I.R.L. fabrica, comercializa y suministra productos metalmecánicos y soluciones industriales para empresas, proyectos y requerimientos especiales.</p>
-            <p>Distinguimos siempre lo que fabricamos directamente, lo que comercializamos y lo que coordinamos con proveedores especializados. Nos comprometemos con una comunicación clara y con cumplir lo acordado.</p>
-            <ul className="check-list">
-              <li><b>✓</b> Atención de productos estándar y requerimientos especiales</li>
-              <li><b>✓</b> Fabricación según medidas, planos o muestras</li>
-              <li><b>✓</b> Alcance comercial en Perú, sujeto a coordinación logística</li>
-            </ul>
+            <p className="section-kicker">QUIÉNES SOMOS</p>
+            <h2>Somos KENAMSA, una empresa peruana de <span>soluciones metalmecánicas integrales.</span></h2>
+            <p>Desarrollamos soluciones metalmecánicas para empresas y proyectos: fabricamos componentes y estructuras, y comercializamos y suministramos perfiles, planchas y otros productos de acero.</p>
+            <p>Atendemos requerimientos convencionales y especiales. Primero buscamos comprender qué necesitas, para construir relaciones comerciales sostenibles.</p>
+            <p className="about-quote">«No queremos ser la empresa que promete más. Queremos ser la empresa que cumple lo que promete».</p>
           </div>
-          <div className="image-composition">
-            <img className="image-main" src="/images/industrial.jpg" alt="Proceso industrial metalmecánico" />
-            <img className="image-secondary" src="/images/calidad.jpg" alt="Trabajo técnico especializado" />
-          </div>
+          <img className="about-photo" src="/images/nosotros.jpg" alt="Dos técnicos revisan planos junto a vigas metálicas en un taller" loading="lazy" />
         </div>
+      </section>
+
+      <section className="section section-dark philosophy">
         <div className="container">
-          <h3 className="steps-title">Cómo atendemos un requerimiento</h3>
-          <div className="process-grid">
+          <p className="section-kicker">NUESTRA FILOSOFÍA</p>
+          <h2>Los desafíos no son límites. <span>Son oportunidades para encontrar soluciones.</span></h2>
+          <p>Escuchamos, comprendemos y buscamos alternativas para cada cliente, integrando conocimientos, procesos, recursos técnicos y alianzas comerciales.</p>
+          <p className="philosophy-claim">Donde otros ven límites, nosotros buscamos soluciones.</p>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <Heading kicker="NUESTRA FORMA DE TRABAJAR" title="De una necesidad" accent="a una solución.">
+            <button className="button button-primary" type="button" onClick={() => onQuote()}>Cuéntanos qué necesitas <b>→</b></button>
+          </Heading>
+          <ol className="process-grid">
             {STEPS.map(([number, title, text]) => (
-              <article className="process-card" key={number}>
+              <li className="process-card" key={number}>
                 <span>{number}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+          <h3 className="steps-title">¿Por qué KENAMSA?</h3>
+          <div className="sector-grid">
+            {VALUES.map(([title, text]) => (
+              <article className="sector-item" key={title}>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </article>

@@ -31,7 +31,8 @@ export default function ProductOptions({ options, onQuote }) {
 
   return (
     <form className="product-options" onSubmit={submit} noValidate>
-      <h2>Elige las características</h2>
+      <h2>{options.attributes.length > 0 ? 'Elige las características' : 'Solicita tu medida personalizada'}</h2>
+      {options.fields.length > 1 && <p className="option-hint option-intro">Completa las medidas que conozcas; puedes dejar las demás en blanco.</p>}
       {options.attributes.map((attribute, index) => {
         const values = availableValues(options, selection, index)
         const previous = waitsFor(options, selection, index)

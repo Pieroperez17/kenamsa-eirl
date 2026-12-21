@@ -1,7 +1,9 @@
 import Drawing from '../components/Drawing'
+import PhotoGallery from '../components/PhotoGallery'
 import ProductCard from '../components/ProductCard'
 import { usePublicCatalog } from '../lib/hooks'
 import { categoryUrl } from '../lib/routes'
+import { CATEGORY_EXTRAS } from '../lib/siteContent'
 import NotFound from './NotFound'
 
 export default function CategoryPage({ categoryId, onQuote }) {
@@ -11,21 +13,21 @@ export default function CategoryPage({ categoryId, onQuote }) {
   const category = categories.find((item) => item.id === categoryId)
   if (!category) return <NotFound message="No encontramos esta categoría" />
   const items = products.filter((product) => product.categoryId === category.id)
+  const extras = CATEGORY_EXTRAS[category.id] ?? {}
   const quoteCategory = () => onQuote({ product: category.name })
 
   return (
     <>
       <section className="category-hero">
+        <div className="category-hero-visual">
+          {category.image ? <img src={category.image} alt="" /> : <Drawing type={category.drawing} />}
+        </div>
         <div className="container category-hero-inner">
-          <div>
-            <nav className="breadcrumbs" aria-label="Ruta"><a href="/inicio">Inicio</a> / <a href="/productos">Productos</a></nav>
-            <h1>{category.name}</h1>
-            <p>{category.description}</p>
-            <button className="button button-primary" type="button" onClick={quoteCategory}>Solicitar cotización <b>→</b></button>
-          </div>
-          <div className="category-hero-visual">
-            {category.image ? <img src={category.image} alt="" /> : <Drawing type={category.drawing} />}
-          </div>
+          <nav className="breadcrumbs" aria-label="Ruta"><a href="/inicio">Inicio</a> / <a href="/productos">Productos</a></nav>
+          <h1>{category.name}</h1>
+          <p>{category.description}</p>
+          {extras.highlights && <ul className="category-highlights">{extras.highlights.map((item) => <li key={item}>{item}</li>)}</ul>}
+          <button className="button button-primary" type="button" onClick={quoteCategory}>Solicitar cotización <b>→</b></button>
         </div>
       </section>
       <section className="container category-body">
@@ -35,17 +37,32 @@ export default function CategoryPage({ categoryId, onQuote }) {
             <a key={item.id} href={categoryUrl(item)} aria-current={item.id === category.id ? 'page' : undefined}>{item.name}</a>
           ))}
         </nav>
-        {items.length > 0 ? (
-          <div className="product-grid">
-            {items.map((product) => <ProductCard key={product.id} product={product} onQuote={onQuote} />)}
-          </div>
-        ) : (
-          <div className="catalog-empty">
-            <h2>Cuéntanos qué necesitas</h2>
-            <p>Aún no hay fichas publicadas en esta categoría. Envíanos tu requerimiento y evaluamos alternativas de fabricación o suministro.</p>
-            <button className="button button-primary" type="button" onClick={quoteCategory}>Enviar requerimiento <b>→</b></button>
-          </div>
-        )}
+        <div>
+          {extras.gallery && (
+            <div className="category-intro">
+              <PhotoGallery images={extras.gallery} alt={extras.galleryAlt} />
+              <div>
+                <h2>{extras.title}</h2>
+                <p>{extras.text}</p>
+                <h3>Procesos de fabricación</h3>
+                <ul className="process-tags">{extras.processes.map((item) => <li key={item}>{item}</li>)}</ul>
+                <p className="category-note">{extras.note}</p>
+                <button className="button button-primary" type="button" onClick={quoteCategory}>Cotizar por volumen <b>→</b></button>
+              </div>
+            </div>
+          )}
+          {items.length > 0 ? (
+            <div className="product-grid">
+              {items.map((product) => <ProductCard key={product.id} product={product} compact={extras.compact} onQuote={onQuote} />)}
+            </div>
+          ) : (
+            <div className="catalog-empty">
+              <h2>Cuéntanos qué necesitas</h2>
+              <p>Aún no hay fichas publicadas en esta categoría. Envíanos tu requerimiento y evaluamos alternativas de fabricación o suministro.</p>
+              <button className="button button-primary" type="button" onClick={quoteCategory}>Enviar requerimiento <b>→</b></button>
+            </div>
+          )}
+        </div>
       </section>
     </>
   )

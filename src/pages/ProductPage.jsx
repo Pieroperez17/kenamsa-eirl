@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import Drawing from '../components/Drawing'
+import PhotoGallery from '../components/PhotoGallery'
 import ProductOptions from '../components/ProductOptions'
 import { usePublicCatalog } from '../lib/hooks'
 import { CONTACT } from '../lib/contact'
@@ -9,13 +9,11 @@ import NotFound from './NotFound'
 
 export default function ProductPage({ productId, onQuote }) {
   const { loaded, failed, categories, products } = usePublicCatalog()
-  const [selected, setSelected] = useState(0)
   if (!loaded) return <div className="catalog-loading" />
   if (failed) return <NotFound message="No pudimos cargar el catálogo" detail="Recarga la página en un momento o escríbenos por WhatsApp." />
   const product = products.find((item) => item.id === productId)
   if (!product) return <NotFound message="No encontramos este producto" />
   const category = categories.find((item) => item.id === product.categoryId)
-  const image = product.images[selected] ?? product.images[0]
   const reference = `${product.name}${product.code ? ` (${product.code})` : ''}`
 
   // Medidas, espesores y material siempre se muestran; el resto, solo si tiene información.
@@ -35,18 +33,9 @@ export default function ProductPage({ productId, onQuote }) {
         <a href="/inicio">Inicio</a> / <a href="/productos">Productos</a> / <a href={categoryUrl(category)}>{category.name}</a>
       </nav>
       <div className="product-detail">
-        <div>
-          <div className="product-photo">
-            {image ? <img src={image} alt={product.name} /> : <Drawing type={product.drawing} />}
-          </div>
-          {product.images.length > 1 && (
-            <div className="product-thumbs">
-              {product.images.map((src, index) => (
-                <button type="button" key={index} aria-label={`Ver foto ${index + 1}`} aria-pressed={src === image} onClick={() => setSelected(index)}><img src={src} alt="" /></button>
-              ))}
-            </div>
-          )}
-        </div>
+        {product.images.length > 0
+          ? <PhotoGallery images={product.images} alt={product.name} />
+          : <div className="product-photo"><Drawing type={product.drawing} /></div>}
         <div>
           {product.code && <p className="product-code">Código {product.code}</p>}
           <h1>{product.name}</h1>

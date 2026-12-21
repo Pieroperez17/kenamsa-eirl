@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { normalizeCatalog } from '../src/lib/catalogModel.js'
 import { insertCategory, insertProduct } from './catalog.js'
 import { PRODUCT_UPDATES } from './catalog-updates.js'
+import { photoUpdates } from './catalog-photos.js'
 import { query, transaction } from './db.js'
 
 const MIGRATIONS = [
@@ -62,6 +63,7 @@ const MIGRATIONS = [
       ...(await PRODUCT_UPDATES()),
     ],
   },
+  { id: '005-fotos-y-equipamiento', statements: photoUpdates },
 ]
 
 export async function migrate() {

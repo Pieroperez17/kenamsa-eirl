@@ -1,0 +1,96 @@
+// Textos y fotos de las secciones fijas de la web, según lo enviado por KENAMSA.
+const solution = (file) => `/images/soluciones/${file}.jpg`
+
+// "icon" se usa mientras no haya una fotografía propia del proceso.
+export const SERVICES = [
+  {
+    title: 'Corte con guillotina y plegado de planchas',
+    text: 'Corte recto y plegado de planchas metálicas para perfiles, canales, soportes y piezas dobladas. Trabajamos con tu material o con el que suministramos.',
+    image: '/images/productos/piezas-especiales-2.jpg', action: 'Consultar servicio',
+  },
+  {
+    title: 'Corte láser',
+    text: 'Placas, soportes, componentes y piezas con geometrías especiales, por volumen.',
+    image: '/images/productos/piezas-especiales-1.jpg', action: 'Consultar servicio',
+  },
+  {
+    title: 'Soldadura MIG, TIG y láser',
+    text: 'Unión y fabricación de piezas, conjuntos soldados y componentes industriales.',
+    icon: 'M10 54h26v-8h18v8M30 46l16-26 8 5-14 21M46 20l6-10 8 5-6 10M22 30l5 5M16 42h7M28 22v7', action: 'Consultar servicio',
+  },
+  {
+    title: 'Pintura electrostática',
+    text: 'Acabado y protección superficial de piezas y estructuras, con procesamiento por lotes.',
+    icon: 'M24 16h26v12H38l-3 24H24l3-24h-3zM18 18v8M12 14v2M12 21v2M12 28v2M6 11v2M6 21v2M6 31v2M50 20h6v24', action: 'Consultar servicio',
+  },
+  {
+    title: 'Diseño y fabricación según plano o requerimiento',
+    text: 'Piezas personalizadas a partir de planos, muestras, fotos o especificaciones, con fabricación por volumen.',
+    image: '/images/nosotros.jpg', action: 'Solicitar fabricación',
+  },
+]
+
+// "contain" muestra completa la foto de producto con fondo blanco.
+export const SOLUTIONS = [
+  ['Equipamiento industrial', [
+    { title: 'Gabinetes para herramientas', text: 'Almacenamiento de herramientas y equipos de mantenimiento.', image: solution('gabinetes-herramientas') },
+    { title: 'Estaciones de trabajo', text: 'Mesas técnicas y estaciones para operaciones industriales.', image: solution('estaciones-trabajo'), contain: true },
+    { title: 'Guardas de maquinaria', text: 'Cerramientos y protecciones metálicas para equipos.', image: solution('guardas-maquinaria') },
+    { title: 'Plataformas móviles', text: 'Equipos de traslado y manipulación de materiales.', image: solution('plataformas-moviles'), contain: true },
+  ]],
+  ['Infraestructura y seguridad industrial', [
+    { title: 'Escaleras y pasarelas', text: 'Estructuras de acceso para instalaciones industriales.', image: solution('escaleras-pasarelas') },
+    { title: 'Contenedores metálicos', text: 'Recipientes para almacenamiento y gestión de materiales.', image: solution('contenedores-metalicos') },
+    { title: 'Casetas y cerramientos', text: 'Estructuras de protección para instalaciones y equipos.', drawing: 'estructura' },
+  ]],
+  ['Logística y almacenamiento', [
+    { title: 'Jaulas metálicas industriales', text: 'Sistemas para almacenamiento y transporte de productos.', image: solution('jaulas-metalicas') },
+    { title: 'Bandejas y contenedores', text: 'Soluciones para organizar y transportar componentes.', image: solution('bandejas-contenedores'), contain: true },
+    { title: 'Carros de picking', text: 'Equipos para preparación y movimiento de pedidos.', image: solution('carros-picking'), contain: true },
+  ]],
+  ['Equipamiento comercial y mobiliario', [
+    { title: 'Exhibidores personalizados', text: 'Displays metálicos para exhibición comercial.', image: solution('exhibidores'), contain: true },
+    { title: 'Mostradores metálicos', text: 'Mostradores para comercios y puntos de atención.', drawing: 'pieza' },
+    { title: 'Mobiliario gastronómico', text: 'Mesas de trabajo, estanterías, campanas extractoras y equipamiento para restaurantes, comedores y cocinas industriales.', image: solution('mobiliario-gastronomico') },
+    { title: 'Elementos arquitectónicos', text: 'Paneles decorativos, revestimientos y componentes metálicos.', image: solution('elementos-arquitectonicos') },
+  ]],
+  ['Componentes y desarrollos especiales', [
+    { title: 'Envolventes metálicas', text: 'Carcasas y gabinetes para alojar equipos eléctricos y electrónicos.', image: solution('envolventes'), contain: true },
+    { title: 'Carcasas para equipos', text: 'Cubiertas y componentes personalizados para maquinaria.', image: solution('carcasas-equipos') },
+    { title: 'Componentes de montaje en serie', text: 'Bases, soportes, placas, escuadras y piezas de fijación en cantidades industriales, según planos y medidas.', image: solution('componentes-montaje'), contain: true },
+    { title: 'Piezas especiales bajo plano', text: 'Piezas desarrolladas según planos, muestras o diseños.', image: '/images/productos/piezas-especiales-1.jpg' },
+  ]],
+]
+
+export const STEPS = [
+  ['01', 'Escuchamos tu necesidad', 'Conocemos tu requerimiento, planos y cantidades.'],
+  ['02', 'Evaluamos las posibilidades', 'Revisamos materiales, procesos y alternativas.'],
+  ['03', 'Desarrollamos una propuesta', 'Definimos contigo el alcance y las condiciones.'],
+  ['04', 'Coordinamos la solución', 'Organizamos recursos propios y aliados especializados.'],
+  ['05', 'Hacemos realidad el proyecto', 'Ejecutamos y coordinamos la entrega según lo acordado.'],
+]
+
+export const VALUES = [
+  ['Mentalidad resolutiva', 'Buscamos alternativas ante cada desafío.'],
+  ['Soluciones integrales', 'Fabricación, comercialización y suministro en un solo contacto.'],
+  ['Atención personalizada', 'Escuchamos y comprendemos cada requerimiento.'],
+  ['Flexibilidad y adaptación', 'Atendemos pedidos convencionales y especiales.'],
+  ['Transparencia comercial', 'Comunicamos con claridad lo que podemos hacer.'],
+  ['Compromiso y cumplimiento', 'Trabajamos con responsabilidad para cumplir lo acordado.'],
+]
+
+// Contenido adicional de algunas páginas de categoría.
+export const CATEGORY_EXTRAS = {
+  'equipamiento-industrial-y-almacenamiento': {
+    highlights: ['Fabricación a medida', 'Estructura resistente', 'Optimización de espacios', 'Uso industrial'],
+  },
+  'productos-especiales-y-soluciones-a-medida': {
+    gallery: ['/images/productos/piezas-especiales-1.jpg', '/images/productos/piezas-especiales-2.jpg'],
+    galleryAlt: 'Piezas metálicas especiales',
+    title: 'Piezas metálicas por volumen',
+    text: 'Fabricamos piezas y componentes personalizados para empresas, fabricantes y contratistas, a partir de planos, muestras o especificaciones técnicas.',
+    processes: ['Corte láser', 'Corte con guillotina', 'Plegado de planchas', 'Soldadura MIG', 'Soldadura TIG', 'Soldadura láser', 'Pintura electrostática', 'Fabricación y ensamblaje'],
+    note: 'Atendemos pedidos al por mayor y por lotes. La cantidad mínima se evalúa según el tipo de pieza, el material, la complejidad y el proceso.',
+    compact: true,
+  },
+}
