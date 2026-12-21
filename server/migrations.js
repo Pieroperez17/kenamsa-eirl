@@ -147,6 +147,13 @@ const MIGRATIONS = [
       ...(await gutterSupport()),
     ],
   },
+  {
+    id: '014-portada-de-planchas',
+    statements: async () => [
+      [`UPDATE categories SET image = '/images/categorias/planchas.jpg'
+        WHERE id = 'planchas-y-laminas-metalicas' AND image = '/images/productos/plancha-galvanizada.jpg'`],
+    ],
+  },
 ]
 
 export async function migrate() {
