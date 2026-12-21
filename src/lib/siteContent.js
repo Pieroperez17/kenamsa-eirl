@@ -21,7 +21,7 @@ export const SERVICES = [
   {
     title: 'Pintura electrostática',
     text: 'Acabado y protección superficial de piezas y estructuras, con procesamiento por lotes.',
-    icon: 'M24 16h26v12H38l-3 24H24l3-24h-3zM18 18v8M12 14v2M12 21v2M12 28v2M6 11v2M6 21v2M6 31v2M50 20h6v24', action: 'Consultar servicio',
+    image: '/images/servicios/pintura-electrostatica.jpg', action: 'Consultar servicio',
   },
   {
     title: 'Diseño y fabricación según plano o requerimiento',
