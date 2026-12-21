@@ -18,7 +18,7 @@ export default function ProductCard({ product, category, compact, onQuote }) {
         {product.description && <p className="product-summary">{product.description}</p>}
         <div className="product-actions">
           <a href={productUrl(product)}>Ver ficha <b>→</b></a>
-          <button type="button" onClick={() => onQuote({ product: `${product.name}${product.code ? ` (${product.code})` : ''}` })}>Cotizar</button>
+          <button type="button" onClick={() => onQuote({ product: `${product.name}${product.code ? ` (${product.code})` : ''}`, project: Boolean(product.options.project) })}>Cotizar</button>
         </div>
       </div>
     </article>

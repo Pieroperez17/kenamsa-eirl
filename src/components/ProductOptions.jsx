@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { CONTACT } from '../lib/contact'
-import { activeOptions, availableValues, findStock, fixSelection, waitsFor } from '../lib/productOptions'
+import { activeOptions, availableValues, findStock, fixSelection, waitsFor, withArticle } from '../lib/productOptions'
 
 // Nunca se promete stock: sin un registro del panel solo se invita a consultar.
 const STOCK_TEXT = {
@@ -12,13 +12,6 @@ const STOCK_TEXT = {
 const ICONS = {
   layers: 'M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5',
   length: 'M2 6v12M22 6v12M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3',
-}
-
-// «el Perfil», «la Viga», «las Coberturas»; si la palabra no lo deja claro, va sin artículo.
-function withArticle(name) {
-  const word = name.split(' ')[0].toLowerCase()
-  const article = [[/as$/, 'las'], [/s$/, 'los'], [/a$/, 'la'], [/[lo]$|^soporte$/, 'el']].find(([ending]) => ending.test(word))?.[1]
-  return article ? `${article} ${name}` : name
 }
 
 // Cada característica redactada para el mensaje de WhatsApp.

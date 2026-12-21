@@ -1,21 +1,25 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FILE_EXTENSIONS, isAllowedFile, MAX_TOTAL_BYTES, MAX_TOTAL_MB, totalSize } from '../lib/quoteRules'
 
 const sameFile = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
 const formatSize = (bytes) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`)
 
-export default function FileDrop({ name, label }) {
+export default function FileDrop({ name, label, initialFiles = [], onChange }) {
   const input = useRef(null)
-  const [files, setFiles] = useState([])
+  const [files, setFiles] = useState(initialFiles)
   const [dragging, setDragging] = useState(false)
   const [errors, setErrors] = useState([])
 
   // El <input> conserva la lista final, así el formulario envía los archivos como un campo normal.
-  const update = (next) => {
+  useEffect(() => {
     const transfer = new DataTransfer()
-    next.forEach((file) => transfer.items.add(file))
+    files.forEach((file) => transfer.items.add(file))
     input.current.files = transfer.files
+  }, [files])
+
+  const update = (next) => {
     setFiles(next)
+    onChange?.(next)
   }
 
   const add = (incoming) => {

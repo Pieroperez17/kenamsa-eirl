@@ -5,6 +5,7 @@ import { insertCategory, insertProduct } from './catalog.js'
 import { PRODUCT_UPDATES } from './catalog-updates.js'
 import { coverUpdates, gutterSupport, whiteGutterPhoto } from './catalog-covers.js'
 import { photoUpdates } from './catalog-photos.js'
+import { newStructures } from './catalog-structures.js'
 import { query, transaction } from './db.js'
 
 const MIGRATIONS = [
@@ -154,6 +155,27 @@ const MIGRATIONS = [
         WHERE id = 'planchas-y-laminas-metalicas' AND image = '/images/productos/plancha-galvanizada.jpg'`],
     ],
   },
+  {
+    id: '015-formulario-de-proyecto',
+    statements: async () => [
+      [`UPDATE products SET options = options || $1::jsonb, updated_at = now()
+        WHERE id IN ('estructura-metalica', 'portico-metalico-industrial') AND options->'project' IS NULL`,
+      [JSON.stringify({
+        project: {
+          types: ['Nave industrial', 'Almacén industrial', 'Taller industrial', 'Planta de producción', 'Otro'],
+          service: [
+            'Diseño y fabricación según requerimientos del proyecto.',
+            'Material: acero estructural según especificaciones aprobadas.',
+            'Dimensiones personalizadas.',
+            'Montaje, según alcance contratado.',
+          ],
+        },
+      })]],
+      [`UPDATE products SET description = 'Diseño y fabricación de estructuras metálicas para naves industriales, almacenes, talleres y plantas de producción. Desarrollamos proyectos según planos, dimensiones y requerimientos específicos de cada cliente.'
+        WHERE id = 'estructura-metalica' AND description = 'Estructuras metálicas desarrolladas a partir de los requerimientos y planos del proyecto.'`],
+    ],
+  },
+  { id: '016-nuevas-estructuras', statements: newStructures },
 ]
 
 export async function migrate() {

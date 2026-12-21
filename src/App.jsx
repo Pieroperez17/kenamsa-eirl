@@ -42,9 +42,9 @@ function App() {
     else if (!location.initial) window.scrollTo({ top: 0, behavior })
   }, [location, loaded])
 
-  // "configuration" y "quantity" llegan desde el selector de variantes de la ficha.
-  const openQuote = ({ product = '', configuration = '', quantity = '' } = {}) => {
-    setQuoteRequest({ product, configuration, quantity })
+  // Además del producto, la ficha envía lo que el cliente ya eligió o escribió (ver QuoteModal).
+  const openQuote = (request = {}) => {
+    setQuoteRequest({ product: '', ...request })
     setQuoteOpen(true)
   }
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Drawing from '../components/Drawing'
 import PhotoGallery from '../components/PhotoGallery'
 import ProductOptions from '../components/ProductOptions'
+import ProjectForm from '../components/ProjectForm'
 import { usePublicCatalog } from '../lib/hooks'
 import { categoryUrl } from '../lib/routes'
 import NotFound from './NotFound'
@@ -14,6 +15,7 @@ export default function ProductPage({ productId, onQuote }) {
   const product = products.find((item) => item.id === productId)
   if (!product) return <NotFound message="No encontramos este producto" />
   const category = categories.find((item) => item.id === product.categoryId)
+  const { project } = product.options
   const reference = `${product.name}${product.code ? ` (${product.code})` : ''}`
 
   // El configurador reemplaza a las especificaciones técnicas; solo se muestran si se activan en el panel.
@@ -32,7 +34,7 @@ export default function ProductPage({ productId, onQuote }) {
       <nav className="breadcrumbs" aria-label="Ruta">
         <a href="/inicio">Inicio</a> / <a href="/productos">Productos</a> / <a href={categoryUrl(category)}>{category.name}</a>{product.subcategory && ` / ${product.subcategory}`}
       </nav>
-      <div className="product-detail">
+      <div className={project ? 'product-detail project-detail' : 'product-detail'}>
         {product.images.length > 0
           ? <PhotoGallery key={product.id} images={product.images} alt={product.name} choice={choice.productId === product.id ? choice.photo : null} />
           : <div className="product-photo"><Drawing type={product.drawing} /></div>}
@@ -40,7 +42,15 @@ export default function ProductPage({ productId, onQuote }) {
           {product.code && <p className="product-code">Código {product.code}</p>}
           <h1>{product.name}</h1>
           <p className="product-description">{product.description}</p>
-          <ProductOptions key={product.id} options={product.options} name={product.name} code={product.code} onPhoto={(photo) => setChoice({ productId: product.id, photo })} onQuote={(choice) => onQuote({ product: reference, ...choice })} />
+          {project
+            ? <ProjectForm key={product.id} project={project} name={product.name} code={product.code} onQuote={(request) => onQuote({ product: reference, ...request })} />
+            : <ProductOptions key={product.id} options={product.options} name={product.name} code={product.code} onPhoto={(photo) => setChoice({ productId: product.id, photo })} onQuote={(choice) => onQuote({ product: reference, ...choice })} />}
+          {project?.service.length > 0 && (
+            <div className="product-info-card">
+              <h2>Información del servicio</h2>
+              <ul className="service-list">{project.service.map((line) => <li key={line}>{line}</li>)}</ul>
+            </div>
+          )}
           {rows.length > 0 && (
             <div className="product-info-card">
               <h2>Información técnica del producto</h2>

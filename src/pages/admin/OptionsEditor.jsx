@@ -1,4 +1,4 @@
-import { activeOptions, allCombos, comboKey, findStock, LIMITS, normalizeOptions, sellableCombos } from '../../lib/productOptions'
+import { activeOptions, allCombos, comboKey, findStock, LIMITS, normalizeOptions, PROJECT_DEFAULTS, sellableCombos } from '../../lib/productOptions'
 
 // Editor de variantes del producto. Mientras se escribe, los valores se guardan tal cual (una línea por valor);
 // normalizeOptions los limpia al guardar.
@@ -6,7 +6,7 @@ const today = () => new Date().toLocaleDateString('en-CA')
 const showDate = (date) => date.split('-').reverse().join('/')
 
 export default function OptionsEditor({ value, images, onChange }) {
-  const { attributes, combos, fields } = value
+  const { attributes, combos, fields, project } = value
   const clean = normalizeOptions(value)
   const possible = clean.attributes.length > 0 ? allCombos(clean.attributes) : []
   const tooMany = possible.length > LIMITS.combos
@@ -42,9 +42,35 @@ export default function OptionsEditor({ value, images, onChange }) {
   }
   const setField = (index, changes) => set({ fields: fields.map((item, i) => (i === index ? { ...item, ...changes } : item)) })
 
+  const setSpecs = (event) => set({ specs: event.target.checked })
+  const formType = (
+    <label className="admin-check">
+      <input type="checkbox" checked={Boolean(project)} onChange={(event) => set({ project: event.target.checked ? PROJECT_DEFAULTS : undefined })} />
+      Es un proyecto a medida (naves, pórticos, estructuras…): usar el formulario de proyecto
+    </label>
+  )
+
+  if (project) {
+    const setLines = (key) => (event) => set({ project: { ...project, [key]: event.target.value.split('\n') } })
+    return (
+      <fieldset>
+        <legend>Formulario de proyecto</legend>
+        {formType}
+        <p className="admin-hint">
+          La ficha pide tipo de proyecto, área, dimensiones, planos, descripción y archivos; no pide cantidad ni medidas de catálogo.
+          Las variantes que tuviera el producto se conservan y vuelven si desmarcas esta casilla.
+        </p>
+        <label>Tipos de proyecto (uno por línea)<textarea rows="6" value={project.types.join('\n')} onChange={setLines('types')} /></label>
+        <label>Información del servicio (una línea por punto)<textarea rows="5" value={project.service.join('\n')} onChange={setLines('service')} /></label>
+        <label className="admin-check"><input type="checkbox" checked={value.specs === true} onChange={setSpecs} />Mostrar también la información técnica</label>
+      </fieldset>
+    )
+  }
+
   return (
     <fieldset>
       <legend>Variantes para cotizar</legend>
+      {formType}
       <p className="admin-hint">
         El cliente elige los atributos en este orden (por ejemplo, primero la medida y luego el espesor).
         Escribe un valor por línea y desmarca los que no quieras mostrar por ahora. Sin atributos, el cliente escribe su requerimiento.
@@ -157,7 +183,7 @@ export default function OptionsEditor({ value, images, onChange }) {
         Pedir la cantidad
       </label>
       <label className="admin-check">
-        <input type="checkbox" checked={value.specs === true} onChange={(event) => set({ specs: event.target.checked })} />
+        <input type="checkbox" checked={value.specs === true} onChange={setSpecs} />
         Mostrar también la información técnica
       </label>
 

@@ -11,11 +11,32 @@
 //          // solo si se controla el stock; una combinación que no figura está sin actualizar
 //   simple: true,   // la ficha no pide la cantidad
 //   specs: true,    // la ficha muestra además las especificaciones técnicas
+//   project: { types: ['Nave industrial'], service: ['Material: acero…'] },
+//          // proyecto a medida: la ficha usa el formulario de proyecto en lugar del configurador
 // }
-export const LIMITS = { attributes: 6, values: 40, combos: 500, fields: 6 }
+export const LIMITS = { attributes: 6, values: 40, combos: 500, fields: 6, project: 12 }
+
+// Lo que propone el panel al activar el formulario de proyecto en otro producto.
+export const PROJECT_DEFAULTS = {
+  types: ['Nave industrial', 'Almacén industrial', 'Taller industrial', 'Planta de producción', 'Otro'],
+  service: [
+    'Diseño y fabricación según requerimientos del proyecto.',
+    'Material: acero estructural según especificaciones aprobadas.',
+    'Dimensiones personalizadas.',
+    'Montaje, según alcance contratado.',
+  ],
+}
 
 const text = (value) => (typeof value === 'string' ? value.trim().slice(0, 120) : '')
 const list = (value) => (Array.isArray(value) ? value : [])
+const lines = (value) => [...new Set(list(value).map(text).filter(Boolean))].slice(0, LIMITS.project)
+
+// «el Perfil», «la Viga», «las Coberturas»; si la palabra no lo deja claro, va sin artículo.
+export function withArticle(name) {
+  const word = name.split(' ')[0].toLowerCase()
+  const article = [[/as$/, 'las'], [/s$/, 'los'], [/a$/, 'la'], [/[lo]$|^soporte$/, 'el']].find(([ending]) => ending.test(word))?.[1]
+  return article ? `${article} ${name}` : name
+}
 
 export function normalizeOptions(raw) {
   const attributes = list(raw?.attributes)
@@ -42,6 +63,7 @@ export function normalizeOptions(raw) {
   if (Array.isArray(raw?.stock) && attributes.length > 0) options.stock = normalizeStock(raw.stock, options)
   if (raw?.simple === true) options.simple = true
   if (raw?.specs === true) options.specs = true
+  if (raw?.project) options.project = { types: lines(raw.project.types), service: lines(raw.project.service) }
   return options
 }
 
