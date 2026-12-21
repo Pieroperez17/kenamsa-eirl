@@ -177,11 +177,15 @@ const MIGRATIONS = [
   },
   { id: '016-nuevas-estructuras', statements: newStructures },
   {
-    // Pedido de KENAMSA: los perfiles C y U muestran su medida de desarrollo estándar y permiten escribir otra.
+    // Pedido de KENAMSA: los perfiles C, U y Z muestran su medida de desarrollo estándar y permiten escribir otra.
     id: '017-medida-de-desarrollo-perfiles',
     statements: async () => {
-      const standard = { 'perfil-metalico-c': '20 × 50 × 100 × 50 × 20 mm', 'perfil-metalico-u': '50 × 100 × 50 mm' }
-      const rows = await query('SELECT id, options FROM products WHERE id IN ($1, $2)', Object.keys(standard))
+      const standard = {
+        'perfil-metalico-c': '20 × 50 × 100 × 50 × 20 mm',
+        'perfil-metalico-u': '50 × 100 × 50 mm',
+        'perfil-metalico-z': '25 × 80 × 210 × 80 × 25 mm',
+      }
+      const rows = await query('SELECT id, options FROM products WHERE id IN ($1, $2, $3)', Object.keys(standard))
       return rows.flatMap(({ id, options = {} }) => {
         const development = {
           name: 'Medida de desarrollo',
