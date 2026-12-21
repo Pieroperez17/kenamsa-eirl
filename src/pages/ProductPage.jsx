@@ -1,14 +1,14 @@
+import { useState } from 'react'
 import Drawing from '../components/Drawing'
 import PhotoGallery from '../components/PhotoGallery'
 import ProductOptions from '../components/ProductOptions'
 import { usePublicCatalog } from '../lib/hooks'
-import { CONTACT } from '../lib/contact'
-import { hasOptions } from '../lib/productOptions'
 import { categoryUrl } from '../lib/routes'
 import NotFound from './NotFound'
 
 export default function ProductPage({ productId, onQuote }) {
   const { loaded, failed, categories, products } = usePublicCatalog()
+  const [choice, setChoice] = useState({ productId, photo: null })
   if (!loaded) return <div className="catalog-loading" />
   if (failed) return <NotFound message="No pudimos cargar el catálogo" detail="Recarga la página en un momento o escríbenos por WhatsApp." />
   const product = products.find((item) => item.id === productId)
@@ -16,12 +16,11 @@ export default function ProductPage({ productId, onQuote }) {
   const category = categories.find((item) => item.id === product.categoryId)
   const reference = `${product.name}${product.code ? ` (${product.code})` : ''}`
 
-  // Medidas, espesores y material siempre se muestran, salvo que un selector con stock los reemplace; el resto, solo si tiene información.
-  const fallback = product.options.stock ? '' : 'A consultar'
-  const rows = [
-    ['Material', product.material || fallback],
-    ['Medidas', product.dimensions || fallback],
-    ['Espesores', product.thickness || fallback],
+  // El configurador reemplaza a las especificaciones técnicas; solo se muestran si se activan en el panel.
+  const rows = !product.options.specs ? [] : [
+    ['Material', product.material],
+    ['Medidas', product.dimensions],
+    ['Espesores', product.thickness],
     ['Acabado', product.finish],
     ['Aplicaciones', product.applications],
     ['Modalidad de suministro', product.supply],
@@ -35,25 +34,14 @@ export default function ProductPage({ productId, onQuote }) {
       </nav>
       <div className="product-detail">
         {product.images.length > 0
-          ? <PhotoGallery images={product.images} alt={product.name} />
+          ? <PhotoGallery key={product.id} images={product.images} alt={product.name} choice={choice.productId === product.id ? choice.photo : null} />
           : <div className="product-photo"><Drawing type={product.drawing} /></div>}
         <div>
           {product.code && <p className="product-code">Código {product.code}</p>}
           <h1>{product.name}</h1>
           <p className="product-description">{product.description}</p>
-          {hasOptions(product.options) ? (
-            <ProductOptions key={product.id} options={product.options} name={product.name} reference={reference} onQuote={(choice) => onQuote({ product: reference, ...choice })} />
-          ) : (
-            <>
-              <div className="product-detail-actions">
-                <button className="button button-primary" type="button" onClick={() => onQuote({ product: reference })}>Solicitar cotización <b>→</b></button>
-              </div>
-              <p className="product-whatsapp">
-                <a href={`${CONTACT.whatsappUrl}?text=${encodeURIComponent(`Hola, quisiera cotizar: ${reference}`)}`} target="_blank" rel="noreferrer">Consultar por WhatsApp</a>
-              </p>
-            </>
-          )}
-          {rows.length > 0 && !product.options.simple && (
+          <ProductOptions key={product.id} options={product.options} name={product.name} code={product.code} onPhoto={(photo) => setChoice({ productId: product.id, photo })} onQuote={(choice) => onQuote({ product: reference, ...choice })} />
+          {rows.length > 0 && (
             <>
               <h2>Especificaciones técnicas</h2>
               <dl className="spec-list">

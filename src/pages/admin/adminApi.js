@@ -38,7 +38,15 @@ async function uploadPhotos(images) {
 
 const withPhotos = {
   categories: async (item) => ({ ...item, image: await uploadPhoto(item.image) }),
-  products: async (item) => ({ ...item, images: await uploadPhotos(item.images) }),
+  products: async (item) => {
+    const images = await uploadPhotos(item.images)
+    // Las fotos elegidas por color apuntan a las mismas imágenes: pasan a la dirección ya subida.
+    const uploaded = (url) => images[item.images.indexOf(url)] ?? ''
+    const attributes = item.options?.attributes?.map((attribute) => (attribute.photos
+      ? { ...attribute, photos: Object.fromEntries(Object.entries(attribute.photos).map(([value, url]) => [value, uploaded(url)])) }
+      : attribute))
+    return { ...item, images, ...(attributes && { options: { ...item.options, attributes } }) }
+  },
 }
 
 async function change(path, options) {

@@ -15,7 +15,19 @@ export function normalizeCategory(item) {
   }
 }
 
+// La foto de un valor (por ejemplo, un color) tiene que ser una de las fotos del producto.
+function keepOwnPhotos(options, images) {
+  return {
+    ...options,
+    attributes: options.attributes.map(({ photos, ...attribute }) => {
+      const own = Object.entries(photos ?? {}).filter(([, url]) => images.includes(url))
+      return own.length > 0 ? { ...attribute, photos: Object.fromEntries(own) } : attribute
+    }),
+  }
+}
+
 export function normalizeProduct(item) {
+  const images = list(item?.images).map(text).filter(Boolean)
   return {
     id: text(item?.id),
     code: text(item?.code),
@@ -31,9 +43,9 @@ export function normalizeProduct(item) {
     specs: list(item?.specs)
       .map((spec) => ({ label: text(spec?.label), value: text(spec?.value) }))
       .filter((spec) => spec.label && spec.value),
-    options: normalizeOptions(item?.options),
+    options: keepOwnPhotos(normalizeOptions(item?.options), images),
     drawing: text(item?.drawing),
-    images: list(item?.images).map(text).filter(Boolean),
+    images,
     featured: item?.featured === true,
     published: item?.published !== false,
   }

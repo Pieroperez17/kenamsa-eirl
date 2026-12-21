@@ -1,27 +1,12 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { CONTACT } from '../lib/contact'
-import { availableValues, findStock, fixSelection, waitsFor } from '../lib/productOptions'
+import { activeOptions, availableValues, findStock, fixSelection, waitsFor } from '../lib/productOptions'
 
 // Nunca se promete stock: sin un registro del panel solo se invita a consultar.
 const STOCK_TEXT = {
   available: 'Disponible, sujeto a confirmación',
-  out: 'Consultar fecha de abastecimiento',
+  out: 'Sin stock: consulta la fecha de abastecimiento',
   unknown: 'Consultar disponibilidad',
-}
-
-// Medida y longitud se redactan como frase; el resto, como «espesor 2.0 mm».
-function describe({ name }, value) {
-  if (/^medida/i.test(name)) return ` de ${value}`
-  if (/^longitud/i.test(name)) return `, en ${value} de longitud`
-  return `, ${name.toLowerCase()} ${value}`
-}
-
-// Frase para las fichas simples: «de 2 mm de espesor, en acero galvanizado y 6.00 metros de longitud».
-function describeSimple({ name }, value) {
-  if (/^espesor/i.test(name)) return ` de ${value} de espesor`
-  if (/^material/i.test(name)) return `, en ${value.charAt(0).toLowerCase()}${value.slice(1)}`
-  if (/^longitud/i.test(name)) return ` y ${value} de longitud`
-  return describe({ name }, value)
 }
 
 const ICONS = {
@@ -29,80 +14,137 @@ const ICONS = {
   length: 'M2 6v12M22 6v12M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3',
 }
 
+// «el Perfil», «la Viga», «las Coberturas»; si la palabra no lo deja claro, va sin artículo.
+function withArticle(name) {
+  const word = name.split(' ')[0].toLowerCase()
+  const article = [[/as$/, 'las'], [/s$/, 'los'], [/a$/, 'la'], [/[lo]$/, 'el']].find(([ending]) => ending.test(word))?.[1]
+  return article ? `${article} ${name}` : name
+}
+
+// Cada característica redactada para el mensaje de WhatsApp.
+function describe({ name }, value) {
+  if (/^espesor/i.test(name)) return `de ${value} de espesor`
+  if (/^material/i.test(name)) return `en ${value.charAt(0).toLowerCase()}${value.slice(1)}`
+  if (/^medida/i.test(name)) return `de ${value}`
+  if (/^longitud/i.test(name)) return `de ${value} de longitud`
+  return `${name.toLowerCase()}: ${value}`
+}
+
+const COLORS = { rojo: '#c4161c', azul: '#0d2f8f', blanco: '#fff' }
+
 const swatch = (attribute, value) => {
   if (!/^material/i.test(attribute.name)) return null
   if (/galvaniz/i.test(value)) return 'galvanized'
   return /negro|LAC/i.test(value) ? 'black' : null
 }
 
-// Selector de variantes de la ficha: cada atributo muestra solo los valores que se venden
-// con lo ya elegido. Al cotizar se envía todo lo seleccionado.
-export default function ProductOptions({ options, name, reference, onQuote }) {
+// Configurador de la ficha: cada atributo muestra solo los valores que se venden con lo ya elegido,
+// y lo que no esté en el catálogo se escribe como requerimiento especial. Al cotizar se envía todo.
+export default function ProductOptions({ options: saved, name, code, onPhoto, onQuote }) {
   const id = useId()
+  const customInput = useRef(null)
+  const options = activeOptions(saved)
   const [selection, setSelection] = useState(() => fixSelection(options, []))
   const [fields, setFields] = useState(() => options.fields.map(() => ''))
   const [quantity, setQuantity] = useState('')
+  const [customOpen, setCustomOpen] = useState(false)
+  const [custom, setCustom] = useState('')
+  const [notes, setNotes] = useState('')
   const [warning, setWarning] = useState('')
 
   const choose = (index, value) => {
     const next = [...selection]
-    next[index] = value
-    setSelection(fixSelection(options, next))
+    // Pulsar la opción elegida la desmarca, por ejemplo para pedir un espesor especial.
+    next[index] = value === selection[index] ? '' : value
+    const fixed = fixSelection(options, next)
+    setSelection(fixed)
     setWarning('')
+    const pictured = options.attributes.findIndex((attribute) => attribute.photos)
+    const picked = fixed[pictured]
+    if (pictured >= 0 && picked !== selection[pictured]) onPhoto(picked ? { value: picked, src: options.attributes[pictured].photos[picked] } : null)
   }
 
-  const missing = options.attributes.find((_, index) => !selection[index])
-
-  const { simple } = options
-  const tracked = Boolean(options.stock)
-  const stock = tracked && !missing ? findStock(options, selection)?.status ?? 'unknown' : null
+  const special = customOpen ? custom.trim() : ''
+  const remarks = customOpen ? notes.trim() : ''
+  const needsMeasures = options.fields.some((field) => field.required)
+  const missing = [
+    ...options.attributes.filter((_, index) => !selection[index]).map((attribute) => attribute.name),
+    ...options.fields.filter((field, index) => field.required && !(Number(fields[index]) > 0)).map((field) => field.label),
+    ...(needsMeasures && !options.simple && !(Number(quantity) > 0) ? ['Cantidad'] : []),
+  ].map((label) => label.toLowerCase())
+  // Quien pide algo especial no tiene que elegir además una opción del catálogo.
+  const blocked = missing.length > 0 && !special && !remarks
+  const stock = options.stock && selection.every(Boolean) ? findStock(options, selection)?.status ?? 'unknown' : null
   const amount = quantity.trim() && `${quantity.trim()} unidades`
-  const extras = [
-    ...options.fields.map((field, index) => fields[index].trim() && `${field.label.toLowerCase()}: ${fields[index].trim()}${field.unit ? ` ${field.unit}` : ''}`),
-    amount && `cantidad: ${amount}`,
-  ].filter(Boolean)
-  const chosen = (phrase) => options.attributes.map((attribute, index) => phrase(attribute, selection[index])).join('')
-  const extraText = extras.length > 0 ? ` (${extras.join(', ')})` : ''
-  let message = `Hola, quisiera cotizar: ${reference}`
-  if (!missing && simple) message = `Hola, quisiera cotizar ${/^perfil /i.test(name) ? 'un ' : ''}${name}${chosen(describeSimple)}${extraText}. Por favor, quisiera conocer el precio y la disponibilidad.`
-  else if (!missing) message = `Hola, estoy interesado en cotizar ${name}${chosen(describe)}${extraText}. Quisiera conocer el precio y la disponibilidad de stock.`
+
+  const chosen = options.attributes.map((attribute, index) => ({ attribute, value: selection[index] })).filter(({ value }) => value)
+  const measures = options.fields
+    .map((field, index) => ({ label: field.label, value: fields[index].trim() && `${fields[index].trim()}${field.unit ? ` ${field.unit}` : ''}` }))
+    .filter(({ value }) => value)
+  const requirement = [
+    ...chosen.map(({ attribute, value }) => [attribute.name, value]),
+    ...measures.map(({ label, value }) => [label, value]),
+    ['Especificación personalizada', special],
+    ['Observaciones', remarks],
+  ].filter(([, value]) => value)
+  const summary = [['Producto', name], ['Código', code], ...requirement, ['Cantidad', amount]].filter(([, value]) => value)
+
+  const message = [
+    `Hola, quisiera cotizar ${[
+      withArticle(name),
+      code && `código ${code}`,
+      ...chosen.map(({ attribute, value }) => describe(attribute, value)),
+      ...measures.map(({ label, value }) => `${label.toLowerCase()}: ${value}`),
+      amount && `cantidad: ${amount}`,
+    ].filter(Boolean).join(', ')}.`,
+    special && `Necesito una especificación personalizada: ${special.replace(/\.$/, '')}.`,
+    remarks && `Observaciones: ${remarks.replace(/\.$/, '')}.`,
+    `Por favor, quisiera conocer el precio y la ${stock === 'out' ? 'fecha de abastecimiento' : 'disponibilidad'}.`,
+  ].filter(Boolean).join(' ')
+
+  const warn = () => setWarning(`Falta completar: ${missing.join(', ')}. Si no ves lo que buscas, escribe tu medida especial.`)
 
   const openWhatsapp = (event) => {
-    if (!(tracked || simple) || !missing) return
+    if (!blocked) return
     event.preventDefault()
-    setWarning(`Elige ${missing.name.toLowerCase()}.`)
+    warn()
   }
+
+  const requestQuote = () => onQuote({ configuration: requirement.map((line) => line.join(': ')).join('\n').slice(0, 1500), quantity: amount })
 
   const submit = (event) => {
     event.preventDefault()
-    if (missing) return setWarning(`Elige ${missing.name.toLowerCase()}.`)
-    const lines = [
-      ...options.attributes.map((attribute, index) => `${attribute.name}: ${selection[index]}`),
-      ...options.fields.map((field, index) => fields[index].trim() && `${field.label}: ${fields[index].trim()}${field.unit ? ` ${field.unit}` : ''}`),
-    ].filter(Boolean)
-    onQuote({ configuration: lines.join('\n'), quantity: amount })
+    if (blocked) return warn()
+    requestQuote()
+  }
+
+  const requestCustom = () => {
+    if (special || remarks) return requestQuote()
+    // Al abrirse, el campo toma el foco solo (autoFocus).
+    if (customOpen) customInput.current.focus()
+    setCustomOpen(true)
+    setWarning('')
   }
 
   return (
-    <form className={simple ? 'product-options simple' : 'product-options'} onSubmit={submit} noValidate>
-      <h2>{options.attributes.length > 0 ? 'Elige las características' : 'Solicita tu medida personalizada'}</h2>
-      {options.fields.length > 1 && <p className="option-hint option-intro">Completa las medidas que conozcas; puedes dejar las demás en blanco.</p>}
+    <form className="product-options" onSubmit={submit} noValidate>
+      <h2>Configura tu producto</h2>
       {options.attributes.map((attribute, index) => {
-        const values = availableValues(options, selection, index)
         const previous = waitsFor(options, selection, index)
         return (
           <fieldset className="option-group" key={attribute.name}>
             <legend>
-              {simple && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={/^longitud/i.test(attribute.name) ? ICONS.length : ICONS.layers} /></svg>}
-              <span>{attribute.name}{simple && <small>Selecciona una opción</small>}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={/^(longitud|medida)/i.test(attribute.name) ? ICONS.length : ICONS.layers} /></svg>
+              <span>{attribute.name}<small>Selecciona una opción</small></span>
             </legend>
             {previous ? (
               <p className="option-hint">Elige primero {previous.name.toLowerCase()}.</p>
             ) : (
-              <div className={tracked && !simple ? 'option-values option-values-wide' : 'option-values'}>
-                {values.map((value) => (
+              <div className="option-values">
+                {availableValues(options, selection, index).map((value) => (
                   <button type="button" key={value} aria-pressed={selection[index] === value} onClick={() => choose(index, value)}>
-                    {simple && swatch(attribute, value) && <i className={`swatch ${swatch(attribute, value)}`} aria-hidden="true" />}
+                    {swatch(attribute, value) && <i className={`swatch ${swatch(attribute, value)}`} aria-hidden="true" />}
+                    {/^color/i.test(attribute.name) && COLORS[value.toLowerCase()] && <i className="swatch" style={{ background: COLORS[value.toLowerCase()] }} aria-hidden="true" />}
                     {value}
                   </button>
                 ))}
@@ -111,52 +153,78 @@ export default function ProductOptions({ options, name, reference, onQuote }) {
           </fieldset>
         )
       })}
-      {(!simple || options.fields.length > 0) && <div className="option-fields">
-        {options.fields.map((field, index) => (
-          <label key={field.label} htmlFor={`${id}-${index}`}>
-            {field.label}
-            <span className="option-input">
-              <input
-                id={`${id}-${index}`}
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="any"
-                value={fields[index]}
-                placeholder="0"
-                onChange={(event) => setFields(fields.map((value, i) => (i === index ? event.target.value : value)))}
-              />
-              {field.unit && <small>{field.unit}</small>}
-            </span>
-          </label>
-        ))}
-        {!simple && <label htmlFor={`${id}-quantity`}>
-          Cantidad
-          <span className="option-input">
-            <input id={`${id}-quantity`} type="number" inputMode="numeric" min="1" step="1" value={quantity} placeholder="0" onChange={(event) => setQuantity(event.target.value)} />
-            <small>unid.</small>
-          </span>
-        </label>}
-      </div>}
-      {tracked && (
-        <div className="option-summary" role="status">
-          <strong>Presentación seleccionada</strong>
-          {missing ? (
-            <p>Elige {missing.name.toLowerCase()} para ver la disponibilidad.</p>
-          ) : (
-            <>
-              <p className="option-summary-value">{selection.join(' · ')}</p>
-              <p className={`stock-status ${stock}`}>{STOCK_TEXT[stock]}</p>
-              <small>Disponibilidad y precio sujetos a confirmación.</small>
-            </>
+
+      {(options.fields.length > 0 || !options.simple) && (
+        <div className="option-fields">
+          {options.fields.length > 1 && !needsMeasures && <p className="option-hint">Completa las medidas que conozcas; puedes dejar las demás en blanco.</p>}
+          {options.fields.map((field, index) => (
+            <label key={field.label} htmlFor={`${id}-${index}`}>
+              <span>{field.label}{field.required && ' *'}</span>
+              <span className="option-input">
+                <input
+                  id={`${id}-${index}`}
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="any"
+                  value={fields[index]}
+                  placeholder="0"
+                  onChange={(event) => setFields(fields.map((value, i) => (i === index ? event.target.value : value)))}
+                />
+                {field.unit && <small>{field.unit}</small>}
+              </span>
+            </label>
+          ))}
+          {!options.simple && (
+            <label htmlFor={`${id}-quantity`}>
+              <span>Cantidad{needsMeasures && ' *'}</span>
+              <span className="option-input">
+                <input id={`${id}-quantity`} type="number" inputMode="numeric" min="1" step="1" value={quantity} placeholder="0" onChange={(event) => setQuantity(event.target.value)} />
+                <small>unid.</small>
+              </span>
+            </label>
           )}
         </div>
       )}
+
+      <div className="option-custom">
+        <button type="button" aria-expanded={customOpen} aria-controls={`${id}-custom`} onClick={() => setCustomOpen(!customOpen)}>¿Necesitas otra medida o espesor?</button>
+        <div id={`${id}-custom`} hidden={!customOpen}>
+          {customOpen && (
+            <>
+              <label>Características especiales
+                <input ref={customInput} autoFocus maxLength="300" value={custom} placeholder="Ej. espesor de 3.5 mm, longitud de 5 metros" onChange={(event) => { setCustom(event.target.value); setWarning('') }} />
+              </label>
+              <label>Observaciones
+                <textarea rows="3" maxLength="600" value={notes} placeholder="Cuéntanos para qué lo necesitas o cualquier otro detalle" onChange={(event) => { setNotes(event.target.value); setWarning('') }} />
+              </label>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="option-summary">
+        <h3>Resumen de tu selección</h3>
+        <dl>
+          {summary.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
+        <div role="status">
+          {missing.length > 0 && !special && !remarks && <p>Por completar: {missing.join(', ')}.</p>}
+          {stock && !special && <p className={`stock-status ${stock}`}>{STOCK_TEXT[stock]}</p>}
+        </div>
+        <small>Precio y disponibilidad sujetos a confirmación.</small>
+      </div>
+
       {warning && <p className="option-warning" role="alert">{warning}</p>}
       <div className="option-actions">
         <button className="button button-primary" type="submit">Solicitar cotización <b>→</b></button>
         <a className="button button-whatsapp" href={`${CONTACT.whatsappUrl}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" onClick={openWhatsapp}>Consultar por WhatsApp</a>
-        {!tracked && !simple && <span>Precio según características del pedido.</span>}
+      </div>
+
+      <div className="option-offer">
+        <h3>¿No encuentras la medida o el espesor que necesitas?</h3>
+        <p>En KENAMSA evaluamos requerimientos especiales y buscamos alternativas para atender tus necesidades.</p>
+        <button className="button button-whatsapp" type="button" onClick={requestCustom}>Solicitar cotización personalizada</button>
       </div>
     </form>
   )

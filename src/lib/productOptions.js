@@ -2,12 +2,15 @@
 // las combinaciones que realmente se venden y campos libres como la longitud requerida.
 //
 // options = {
-//   attributes: [{ name: 'Medida', values: ['1200 × 6000 mm', '1500 × 6000 mm'] }, ...],
+//   attributes: [{ name: 'Medida', values: ['1200 × 6000 mm', '1500 × 6000 mm'], off: ['1500 × 6000 mm'] }, ...],
+//          // off: valores desactivados desde el panel; no se muestran en la ficha
+//          // photos: { Rojo: '/foto.jpg' }: al elegir el valor cambia la foto; un valor sin foto avisa que está pendiente
 //   combos: null | [['1200 × 6000 mm', '2.0 mm'], ...],   // null: todas las combinaciones se venden
-//   fields: [{ label: 'Longitud requerida', unit: 'm' }],
+//   fields: [{ label: 'Longitud requerida', unit: 'm', required: true }],   // con datos obligatorios, la cantidad también lo es
 //   stock: [{ combo: ['6 m', '2.0 mm'], status: 'available' | 'out', updated: '2026-12-20' }],
 //          // solo si se controla el stock; una combinación que no figura está sin actualizar
-//   simple: true,   // la ficha muestra solo los selectores y los botones
+//   simple: true,   // la ficha no pide la cantidad
+//   specs: true,    // la ficha muestra además las especificaciones técnicas
 // }
 export const LIMITS = { attributes: 6, values: 40, combos: 500, fields: 6 }
 
@@ -16,11 +19,17 @@ const list = (value) => (Array.isArray(value) ? value : [])
 
 export function normalizeOptions(raw) {
   const attributes = list(raw?.attributes)
-    .map((attribute) => ({ name: text(attribute?.name), values: [...new Set(list(attribute?.values).map(text).filter(Boolean))].slice(0, LIMITS.values) }))
+    .map((attribute) => {
+      const values = [...new Set(list(attribute?.values).map(text).filter(Boolean))].slice(0, LIMITS.values)
+      const hidden = list(attribute?.off).map(text)
+      const off = values.filter((value) => hidden.includes(value))
+      const photos = Object.fromEntries(values.filter((value) => typeof attribute?.photos?.[value] === 'string' && attribute.photos[value]).map((value) => [value, attribute.photos[value]]))
+      return { name: text(attribute?.name), values, ...(off.length > 0 && { off }), ...(Object.keys(photos).length > 0 && { photos }) }
+    })
     .filter((attribute) => attribute.name && attribute.values.length > 0)
     .slice(0, LIMITS.attributes)
   const fields = list(raw?.fields)
-    .map((field) => ({ label: text(field?.label), unit: text(field?.unit) }))
+    .map((field) => ({ label: text(field?.label), unit: text(field?.unit), ...(field?.required === true && { required: true }) }))
     .filter((field) => field.label)
     .slice(0, LIMITS.fields)
   // Una combinación solo vale si cada valor sigue existiendo en su atributo.
@@ -31,7 +40,8 @@ export function normalizeOptions(raw) {
     : null
   const options = { attributes, combos: attributes.length > 0 ? combos : null, fields }
   if (Array.isArray(raw?.stock) && attributes.length > 0) options.stock = normalizeStock(raw.stock, options)
-  if (raw?.simple === true && attributes.length > 0) options.simple = true
+  if (raw?.simple === true) options.simple = true
+  if (raw?.specs === true) options.specs = true
   return options
 }
 
@@ -67,7 +77,18 @@ function uniqueCombos(combos) {
 export const waitsFor = (options, selection, index) =>
   options.combos === null ? undefined : options.attributes.slice(0, index).find((_, i) => !selection[i])
 
-export const hasOptions = (options) => options.attributes.length > 0 || options.fields.length > 0
+/** Lo que ve el cliente: sin los valores desactivados, sus combinaciones ni los atributos que se quedan vacíos. */
+export function activeOptions(options) {
+  const active = options.attributes.map(({ values, off = [] }) => values.filter((value) => !off.includes(value)))
+  const kept = (row) => row.filter((_, i) => active[i].length > 0)
+  const combos = options.combos && uniqueCombos(options.combos
+    .filter((combo) => combo.every((value, i) => active[i].length === 0 || active[i].includes(value)))
+    .map(kept))
+  const attributes = combos?.length === 0 ? [] : kept(options.attributes.map(({ name, photos }, i) => ({ name, values: active[i], ...(photos && { photos }) })))
+  const result = { ...options, attributes, combos: attributes.length > 0 ? combos : null }
+  if (options.stock && attributes.length === 0) delete result.stock
+  return result
+}
 
 /** Todas las combinaciones posibles de los atributos, en el orden en que se eligen. */
 export const allCombos = (attributes) =>

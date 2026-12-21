@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { normalizeCatalog } from '../src/lib/catalogModel.js'
 import { insertCategory, insertProduct } from './catalog.js'
 import { PRODUCT_UPDATES } from './catalog-updates.js'
+import { coverUpdates } from './catalog-covers.js'
 import { photoUpdates } from './catalog-photos.js'
 import { query, transaction } from './db.js'
 
@@ -105,6 +106,20 @@ const MIGRATIONS = [
       })]],
     ],
   },
+  {
+    // Los materiales de las planchas pasan a llamarse igual que en los perfiles, sin tocar lo demás.
+    id: '009-materiales-uniformes',
+    statements: async () => [
+      [`UPDATE products SET
+          material = CASE WHEN material = 'Acero LAC (laminado en caliente)' THEN 'Acero LAC negro ASTM A36' ELSE material END,
+          options = replace(options::text, '"Acero LAC (laminado en caliente)"', '"Acero LAC negro ASTM A36"')::jsonb,
+          updated_at = now()
+        WHERE id = 'plancha-lac-astm-a36'`],
+      [`UPDATE products SET options = replace(options::text, '"Tipo de material"', '"Material"')::jsonb, updated_at = now()
+        WHERE id = 'plancha-galvanizada'`],
+    ],
+  },
+  { id: '010-coberturas-y-accesorios', statements: coverUpdates },
 ]
 
 export async function migrate() {
