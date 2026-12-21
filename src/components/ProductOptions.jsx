@@ -47,6 +47,7 @@ export default function ProductOptions({ options: saved, name, code, onPhoto, on
   const [custom, setCustom] = useState('')
   const [notes, setNotes] = useState('')
   const [warning, setWarning] = useState('')
+  const [emptyWritten, setEmptyWritten] = useState(false)
 
   const choose = (index, value) => {
     const next = [...selection]
@@ -101,6 +102,16 @@ export default function ProductOptions({ options: saved, name, code, onPhoto, on
     `Por favor, quisiera conocer el precio y la ${stock === 'out' ? 'fecha de abastecimiento' : 'disponibilidad'}.`,
   ].filter(Boolean).join(' ')
 
+  const whatsappUrl = `${CONTACT.whatsappUrl}?text=${encodeURIComponent(message)}`
+
+  // Con una medida escrita por el cliente, la consulta va directo a WhatsApp aunque falten otras opciones.
+  const sendWritten = (event, index) => {
+    if (written[index].trim()) return
+    event.preventDefault()
+    setEmptyWritten(true)
+    event.currentTarget.parentElement.querySelector('input').focus()
+  }
+
   const warn = () => setWarning(`Falta completar: ${missing.join(', ')}. Si no ves lo que buscas, escribe tu medida especial.`)
 
   const openWhatsapp = (event) => {
@@ -150,16 +161,27 @@ export default function ProductOptions({ options: saved, name, code, onPhoto, on
               </div>
             )}
             {isCustom(index) && (
-              <label className="option-written">
-                Escribe la {attribute.name.toLowerCase()} que necesitas
-                <input
-                  autoFocus
-                  maxLength="120"
-                  value={written[index]}
-                  placeholder="Cada tramo en mm, separados por ×"
-                  onChange={(event) => { setWritten(written.map((value, i) => (i === index ? event.target.value : value))); setWarning('') }}
-                />
-              </label>
+              <div className="option-written">
+                <label>
+                  Escribe la {attribute.name.toLowerCase()} que necesitas
+                  <input
+                    autoFocus
+                    maxLength="120"
+                    value={written[index]}
+                    placeholder="Cada tramo en mm, separados por ×"
+                    aria-invalid={emptyWritten && !written[index].trim()}
+                    onChange={(event) => {
+                      setWritten(written.map((value, i) => (i === index ? event.target.value : value)))
+                      setWarning('')
+                      setEmptyWritten(false)
+                    }}
+                  />
+                </label>
+                {emptyWritten && !written[index].trim() && <p className="option-written-hint" role="alert">Escribe la medida para enviarla por WhatsApp.</p>}
+                <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noreferrer" onClick={(event) => sendWritten(event, index)}>
+                  Enviar consulta por WhatsApp
+                </a>
+              </div>
             )}
           </fieldset>
         )
@@ -229,7 +251,7 @@ export default function ProductOptions({ options: saved, name, code, onPhoto, on
       {warning && <p className="option-warning" role="alert">{warning}</p>}
       <div className="option-actions">
         <button className="button button-primary" type="submit">Solicitar cotización <b>→</b></button>
-        <a className="button button-whatsapp" href={`${CONTACT.whatsappUrl}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" onClick={openWhatsapp}>Consultar por WhatsApp</a>
+        <a className="button button-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer" onClick={openWhatsapp}>Consultar por WhatsApp</a>
       </div>
 
       <div className="option-offer">

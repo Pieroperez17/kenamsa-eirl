@@ -180,7 +180,11 @@
 .option-custom label { display: block; margin-top: 10px; color: var(--ink); font-size: 13px; font-weight: 800; }
 .option-custom input, .option-custom textarea { display: block; width: 100%; margin-top: 8px; padding: 11px 12px; border: 1px solid #cdd4d0; border-radius: 6px; background: #fff; color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 400; line-height: 1.4; resize: vertical; }
 .option-custom input:focus, .option-custom textarea:focus { border-color: var(--green-dark); outline: 3px solid rgba(56,184,106,.25); }
-.option-written { display: block; margin-top: 12px; color: var(--ink); font-size: 13px; font-weight: 800; }
+.option-written { margin-top: 12px; }
+.option-written label { display: block; color: var(--ink); font-size: 13px; font-weight: 800; }
+.option-written .button { margin-top: 10px; }
+.option-written-hint { margin: 8px 0 0; color: #b42318; font-size: 13px; font-weight: 700; }
+.option-written input[aria-invalid='true'] { border-color: #b42318; }
 .option-written input { display: block; width: 100%; margin-top: 8px; padding: 11px 12px; border: 1px solid #cdd4d0; border-radius: 6px; background: #fff; color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 400; }
 .option-written input:focus { border-color: var(--green-dark); outline: 3px solid rgba(56,184,106,.25); }
 .option-summary { margin: 0 0 18px; padding: 16px; border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: 6px; color: var(--muted); font-size: 13px; }
