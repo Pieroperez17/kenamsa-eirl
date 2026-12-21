@@ -16,7 +16,7 @@ export const SERVICES = [
   {
     title: 'Soldadura MIG, TIG y láser',
     text: 'Unión y fabricación de piezas, conjuntos soldados y componentes industriales.',
-    icon: 'M10 54h26v-8h18v8M30 46l16-26 8 5-14 21M46 20l6-10 8 5-6 10M22 30l5 5M16 42h7M28 22v7', action: 'Consultar servicio',
+    image: '/images/servicios/soldadura.jpg', action: 'Consultar servicio',
   },
   {
     title: 'Pintura electrostática',
