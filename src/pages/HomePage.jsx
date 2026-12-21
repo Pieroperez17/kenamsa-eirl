@@ -7,10 +7,10 @@ import { SERVICES, SOLUTIONS, STEPS, VALUES } from '../lib/siteContent'
 
 // Textos del plan del cliente. No se publican capacidades, medidas ni datos de planta sin confirmar.
 
-// Las tres líneas principales, debajo de la portada.
+// Las tres líneas principales, debajo de la portada. El último dato, si está, encuadra la foto.
 const HIGHLIGHTS = [
   ['/productos/estructuras-y-fabricacion-metalica', 'estructuras', 'Estructuras metálicas', 'Fabricación, montaje y suministro de estructuras industriales y comerciales.'],
-  ['/servicios', 'fabricacion', 'Fabricación metalmecánica', 'Corte, plegado, soldadura y procesamiento de planchas y componentes metálicos.'],
+  ['/servicios', 'fabricacion', 'Fabricación metalmecánica', 'Corte, plegado, soldadura y procesamiento de planchas y componentes metálicos.', '68% center'],
   ['/productos', 'suministro', 'Suministro de acero', 'Perfiles, planchas, vigas, Aluzinc y productos de acero.'],
 ]
 
@@ -69,9 +69,9 @@ export default function HomePage({ catalog, onQuote }) {
       </section>
 
       <nav className="highlights container" aria-label="Lo que hacemos">
-        {HIGHLIGHTS.map(([href, image, title, text]) => (
+        {HIGHLIGHTS.map(([href, image, title, text, focus]) => (
           <a href={href} key={href}>
-            <img src={`/images/portada/${image}.jpg`} alt="" width="640" height="400" />
+            <img src={`/images/portada/${image}.jpg`} alt="" width="640" height="400" style={focus && { objectPosition: focus }} />
             <span>
               <strong>{title}</strong>
               <span>{text}</span>
