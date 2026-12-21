@@ -6,11 +6,6 @@ import { CONTACT } from '../lib/contact'
 import { SERVICES, SOLUTIONS, STEPS, VALUES } from '../lib/siteContent'
 
 // Textos del plan del cliente. No se publican capacidades, medidas ni datos de planta sin confirmar.
-const LINES = [
-  ['Fabricación', 'Perfiles, estructuras, componentes y productos metálicos desarrollados según medidas, planos o requerimientos.'],
-  ['Comercialización y suministro', 'Perfiles, planchas, Aluzinc, vigas, materiales y productos industriales, propios o de proveedores.'],
-  ['Soluciones y proyectos especiales', 'Evaluamos la necesidad, buscamos alternativas y coordinamos fabricación especializada, proveedores y logística.'],
-]
 
 // Las tres líneas principales, debajo de la portada.
 const HIGHLIGHTS = [
@@ -85,18 +80,26 @@ export default function HomePage({ catalog, onQuote }) {
         ))}
       </nav>
 
-      <section className="section section-lines">
-        <div className="container">
-          <Heading kicker="QUÉ HACEMOS" title="Tres formas de atender" accent="tu requerimiento." />
-          <div className="lines-grid">
-            {LINES.map(([title, text], index) => (
-              <article className="line-card" key={title}>
-                <span>0{index + 1}</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
+      <section className="section-process" aria-labelledby="proceso-title">
+        <img className="process-photo" src="/images/proceso/supervisor.jpg" alt="" loading="lazy" />
+        <div className="container process">
+          <div className="process-intro">
+            <p className="kicker-line">NUESTRA FORMA DE TRABAJAR</p>
+            <h2 id="proceso-title">De tu requerimiento <span>a una solución.</span></h2>
+            <p>Te acompañamos en cada etapa, desde la evaluación de tu necesidad hasta la fabricación o suministro final, con asesoría técnica y compromiso de cumplimiento.</p>
           </div>
+          <ol className="process-steps">
+            {STEPS.map((step) => (
+              <li className="process-step" key={step.number}>
+                <img src={`/images/proceso/${step.image}.jpg`} alt="" width="520" height="359" loading="lazy" />
+                <span className="process-step-icon"><Icon name={step.icon} /></span>
+                <p className="process-step-number">{step.number}.</p>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+                {step !== STEPS.at(-1) && <span className="process-step-next" aria-hidden="true"><Icon name="next" /></span>}
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -231,19 +234,9 @@ export default function HomePage({ catalog, onQuote }) {
 
       <section className="section">
         <div className="container">
-          <Heading kicker="NUESTRA FORMA DE TRABAJAR" title="De una necesidad" accent="a una solución.">
+          <Heading kicker="NUESTROS VALORES" title="¿Por qué" accent="KENAMSA?">
             <button className="button button-primary" type="button" onClick={() => onQuote()}>Cuéntanos qué necesitas <b>→</b></button>
           </Heading>
-          <ol className="process-grid">
-            {STEPS.map(([number, title, text]) => (
-              <li className="process-card" key={number}>
-                <span>{number}</span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </li>
-            ))}
-          </ol>
-          <h3 className="steps-title">¿Por qué KENAMSA?</h3>
           <div className="sector-grid">
             {VALUES.map(([title, text]) => (
               <article className="sector-item" key={title}>
