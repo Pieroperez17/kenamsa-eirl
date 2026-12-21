@@ -176,6 +176,29 @@ const MIGRATIONS = [
     ],
   },
   { id: '016-nuevas-estructuras', statements: newStructures },
+  {
+    // Pedido de KENAMSA: el perfil C muestra su medida de desarrollo estándar y permite escribir otra.
+    id: '017-medida-de-desarrollo-perfil-c',
+    statements: async () => {
+      const development = {
+        name: 'Medida de desarrollo',
+        values: ['20 × 50 × 100 × 50 × 20 mm (estándar)', 'Medida personalizada'],
+        custom: 'Medida personalizada',
+      }
+      const [product] = await query("SELECT options FROM products WHERE id = 'perfil-metalico-c'")
+      const options = product?.options ?? {}
+      const attributes = options.attributes ?? []
+      if (!product || attributes.some((attribute) => attribute.name === development.name)) return []
+      // Las combinaciones y el stock guardan un valor por atributo, en orden: el nuevo atributo va primero.
+      const updated = {
+        ...options,
+        attributes: [development, ...attributes],
+        combos: Array.isArray(options.combos) ? options.combos.flatMap((combo) => development.values.map((value) => [value, ...combo])) : null,
+        ...(Array.isArray(options.stock) && { stock: options.stock.map((item) => ({ ...item, combo: [development.values[0], ...item.combo] })) }),
+      }
+      return [["UPDATE products SET options = $1::jsonb, updated_at = now() WHERE id = 'perfil-metalico-c'", [JSON.stringify(updated)]]]
+    },
+  },
 ]
 
 export async function migrate() {

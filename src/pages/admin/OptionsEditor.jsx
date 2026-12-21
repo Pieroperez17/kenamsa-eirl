@@ -93,6 +93,14 @@ export default function OptionsEditor({ value, images, onChange }) {
               ))}
             </div>
           )}
+          {attribute.values.some((item) => item.trim()) && (
+            <label>Opción en la que el cliente escribe su propio valor
+              <select value={attribute.custom ?? ''} onChange={(event) => setAttribute(index, { custom: event.target.value || undefined })}>
+                <option value="">Ninguna</option>
+                {[...new Set(attribute.values.map((item) => item.trim()).filter(Boolean))].map((item) => <option key={item}>{item}</option>)}
+              </select>
+            </label>
+          )}
           {images.length > 0 && attribute.values.some((item) => item.trim()) && (
             <details className="admin-value-photos" open={Boolean(attribute.photos)}>
               <summary>Foto para cada valor</summary>

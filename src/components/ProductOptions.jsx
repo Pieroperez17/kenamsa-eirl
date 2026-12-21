@@ -18,6 +18,7 @@ const ICONS = {
 function describe({ name }, value) {
   if (/^espesor/i.test(name)) return `de ${value} de espesor`
   if (/^material/i.test(name)) return `en ${value.charAt(0).toLowerCase()}${value.slice(1)}`
+  if (/^medida de desarrollo/i.test(name)) return `con medida de desarrollo de ${value}`
   if (/^medida/i.test(name)) return `de ${value}`
   if (/^longitud/i.test(name)) return `de ${value} de longitud`
   return `${name.toLowerCase()}: ${value}`
@@ -39,6 +40,8 @@ export default function ProductOptions({ options: saved, name, code, onPhoto, on
   const options = activeOptions(saved)
   const [selection, setSelection] = useState(() => fixSelection(options, []))
   const [fields, setFields] = useState(() => options.fields.map(() => ''))
+  // Lo que escribe el cliente al elegir el valor personalizado de un atributo (por ejemplo, su propia medida).
+  const [written, setWritten] = useState(() => options.attributes.map(() => ''))
   const [quantity, setQuantity] = useState('')
   const [customOpen, setCustomOpen] = useState(false)
   const [custom, setCustom] = useState('')
@@ -57,11 +60,14 @@ export default function ProductOptions({ options: saved, name, code, onPhoto, on
     if (pictured >= 0 && picked !== selection[pictured]) onPhoto(picked ? { value: picked, src: options.attributes[pictured].photos[picked] } : null)
   }
 
+  const isCustom = (index) => Boolean(options.attributes[index].custom) && selection[index] === options.attributes[index].custom
+  const shown = (index) => (isCustom(index) ? written[index].trim() && `${written[index].trim()} (personalizada)` : selection[index])
+
   const special = customOpen ? custom.trim() : ''
   const remarks = customOpen ? notes.trim() : ''
   const needsMeasures = options.fields.some((field) => field.required)
   const missing = [
-    ...options.attributes.filter((_, index) => !selection[index]).map((attribute) => attribute.name),
+    ...options.attributes.filter((_, index) => !shown(index)).map((attribute) => attribute.name),
     ...options.fields.filter((field, index) => field.required && !(Number(fields[index]) > 0)).map((field) => field.label),
     ...(needsMeasures && !options.simple && !(Number(quantity) > 0) ? ['Cantidad'] : []),
   ].map((label) => label.toLowerCase())
@@ -70,7 +76,7 @@ export default function ProductOptions({ options: saved, name, code, onPhoto, on
   const stock = options.stock && selection.every(Boolean) ? findStock(options, selection)?.status ?? 'unknown' : null
   const amount = quantity.trim() && `${quantity.trim()} unidades`
 
-  const chosen = options.attributes.map((attribute, index) => ({ attribute, value: selection[index] })).filter(({ value }) => value)
+  const chosen = options.attributes.map((attribute, index) => ({ attribute, value: shown(index) })).filter(({ value }) => value)
   const measures = options.fields
     .map((field, index) => ({ label: field.label, value: fields[index].trim() && `${fields[index].trim()}${field.unit ? ` ${field.unit}` : ''}` }))
     .filter(({ value }) => value)
@@ -142,6 +148,18 @@ export default function ProductOptions({ options: saved, name, code, onPhoto, on
                   </button>
                 ))}
               </div>
+            )}
+            {isCustom(index) && (
+              <label className="option-written">
+                Escribe la {attribute.name.toLowerCase()} que necesitas
+                <input
+                  autoFocus
+                  maxLength="120"
+                  value={written[index]}
+                  placeholder="Ej. 15 × 40 × 80 × 40 × 15 mm"
+                  onChange={(event) => { setWritten(written.map((value, i) => (i === index ? event.target.value : value))); setWarning('') }}
+                />
+              </label>
             )}
           </fieldset>
         )
