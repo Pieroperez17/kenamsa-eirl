@@ -84,3 +84,8 @@
   .admin-option { grid-template-columns: minmax(0, 1fr); }
   .admin-option-actions { flex-direction: row; padding-top: 0; }
 }
+
+.admin-stock { margin: 20px 0; }
+.admin-stock-row { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 14px; margin-bottom: 12px; }
+.admin-stock-row label { flex: 0 1 320px; margin: 0; }
+.admin-stock-row span { padding-bottom: 12px; color: var(--muted); font-size: 13px; }

@@ -64,6 +64,29 @@ const MIGRATIONS = [
     ],
   },
   { id: '005-fotos-y-equipamiento', statements: photoUpdates },
+  {
+    id: '006-quitar-componente-estructural',
+    statements: async () => [["DELETE FROM products WHERE id = 'componente-estructural'"]],
+  },
+  {
+    // El stock empieza sin registros: la web no afirma disponibilidad hasta que se actualice en el panel.
+    id: '007-medidas-viga-h',
+    statements: async () => [
+      [`UPDATE products SET options = $1::jsonb, updated_at = now()
+        WHERE id = 'viga-h' AND jsonb_array_length(coalesce(options->'attributes', '[]'::jsonb)) = 0`,
+      [JSON.stringify({
+        attributes: [
+          { name: 'Medida y peso', values: ['4" x 4" – 13 lbs', '6" x 6" – 15 lbs', '6" x 6" – 20 lbs'] },
+          { name: 'Longitud', values: ['6 metros', '9 metros'] },
+        ],
+        combos: null,
+        fields: [],
+        stock: [],
+      })]],
+      [`UPDATE products SET description = 'Vigas de acero para aplicaciones estructurales e industriales.'
+        WHERE id = 'viga-h' AND description = 'Viga de sección H para elementos estructurales.'`],
+    ],
+  },
 ]
 
 export async function migrate() {

@@ -1,9 +1,24 @@
 import { useId, useState } from 'react'
-import { availableValues, fixSelection, waitsFor } from '../lib/productOptions'
+import { CONTACT } from '../lib/contact'
+import { availableValues, findStock, fixSelection, waitsFor } from '../lib/productOptions'
+
+// Nunca se promete stock: sin un registro del panel solo se invita a consultar.
+const STOCK_TEXT = {
+  available: 'Disponible, sujeto a confirmación',
+  out: 'Consultar fecha de abastecimiento',
+  unknown: 'Consultar disponibilidad',
+}
+
+// Medida y longitud se redactan como frase; el resto, como «espesor 2.0 mm».
+function describe({ name }, value) {
+  if (/^medida/i.test(name)) return ` de ${value}`
+  if (/^longitud/i.test(name)) return `, en ${value} de longitud`
+  return `, ${name.toLowerCase()} ${value}`
+}
 
 // Selector de variantes de la ficha: cada atributo muestra solo los valores que se venden
 // con lo ya elegido. Al cotizar se envía todo lo seleccionado.
-export default function ProductOptions({ options, onQuote }) {
+export default function ProductOptions({ options, name, reference, onQuote }) {
   const id = useId()
   const [selection, setSelection] = useState(() => fixSelection(options, []))
   const [fields, setFields] = useState(() => options.fields.map(() => ''))
@@ -19,6 +34,23 @@ export default function ProductOptions({ options, onQuote }) {
 
   const missing = options.attributes.find((_, index) => !selection[index])
 
+  const tracked = Boolean(options.stock)
+  const stock = tracked && !missing ? findStock(options, selection)?.status ?? 'unknown' : null
+  const amount = quantity.trim() && `${quantity.trim()} unidades`
+  const extras = [
+    ...options.fields.map((field, index) => fields[index].trim() && `${field.label.toLowerCase()}: ${fields[index].trim()}${field.unit ? ` ${field.unit}` : ''}`),
+    amount && `cantidad: ${amount}`,
+  ].filter(Boolean)
+  const message = missing
+    ? `Hola, quisiera cotizar: ${reference}`
+    : `Hola, estoy interesado en cotizar ${name}${options.attributes.map((attribute, index) => describe(attribute, selection[index])).join('')}${extras.length > 0 ? ` (${extras.join(', ')})` : ''}. Quisiera conocer el precio y la disponibilidad de stock.`
+
+  const openWhatsapp = (event) => {
+    if (!tracked || !missing) return
+    event.preventDefault()
+    setWarning(`Elige ${missing.name.toLowerCase()}.`)
+  }
+
   const submit = (event) => {
     event.preventDefault()
     if (missing) return setWarning(`Elige ${missing.name.toLowerCase()}.`)
@@ -26,7 +58,7 @@ export default function ProductOptions({ options, onQuote }) {
       ...options.attributes.map((attribute, index) => `${attribute.name}: ${selection[index]}`),
       ...options.fields.map((field, index) => fields[index].trim() && `${field.label}: ${fields[index].trim()}${field.unit ? ` ${field.unit}` : ''}`),
     ].filter(Boolean)
-    onQuote({ configuration: lines.join('\n'), quantity: quantity.trim() && `${quantity.trim()} unidades` })
+    onQuote({ configuration: lines.join('\n'), quantity: amount })
   }
 
   return (
@@ -42,7 +74,7 @@ export default function ProductOptions({ options, onQuote }) {
             {previous ? (
               <p className="option-hint">Elige primero {previous.name.toLowerCase()}.</p>
             ) : (
-              <div className="option-values">
+              <div className={tracked ? 'option-values option-values-wide' : 'option-values'}>
                 {values.map((value) => (
                   <button type="button" key={value} aria-pressed={selection[index] === value} onClick={() => choose(index, value)}>{value}</button>
                 ))}
@@ -78,10 +110,25 @@ export default function ProductOptions({ options, onQuote }) {
           </span>
         </label>
       </div>
+      {tracked && (
+        <div className="option-summary" role="status">
+          <strong>Presentación seleccionada</strong>
+          {missing ? (
+            <p>Elige {missing.name.toLowerCase()} para ver la disponibilidad.</p>
+          ) : (
+            <>
+              <p className="option-summary-value">{selection.join(' · ')}</p>
+              <p className={`stock-status ${stock}`}>{STOCK_TEXT[stock]}</p>
+              <small>Disponibilidad y precio sujetos a confirmación.</small>
+            </>
+          )}
+        </div>
+      )}
       {warning && <p className="option-warning" role="alert">{warning}</p>}
       <div className="option-actions">
         <button className="button button-primary" type="submit">Solicitar cotización <b>→</b></button>
-        <span>Precio según características del pedido.</span>
+        <a className="button button-whatsapp" href={`${CONTACT.whatsappUrl}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" onClick={openWhatsapp}>Consultar por WhatsApp</a>
+        {!tracked && <span>Precio según características del pedido.</span>}
       </div>
     </form>
   )

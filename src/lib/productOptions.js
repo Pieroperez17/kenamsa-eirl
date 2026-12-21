@@ -5,6 +5,8 @@
 //   attributes: [{ name: 'Medida', values: ['1200 × 6000 mm', '1500 × 6000 mm'] }, ...],
 //   combos: null | [['1200 × 6000 mm', '2.0 mm'], ...],   // null: todas las combinaciones se venden
 //   fields: [{ label: 'Longitud requerida', unit: 'm' }],
+//   stock: [{ combo: ['6 m', '2.0 mm'], status: 'available' | 'out', updated: '2026-12-20' }],
+//          // solo si se controla el stock; una combinación que no figura está sin actualizar
 // }
 export const LIMITS = { attributes: 6, values: 40, combos: 500, fields: 6 }
 
@@ -26,8 +28,28 @@ export function normalizeOptions(raw) {
       Array.isArray(combo) && combo.length === attributes.length && combo.every((value, i) => attributes[i].values.includes(value))))
       .slice(0, LIMITS.combos)
     : null
-  return { attributes, combos: attributes.length > 0 ? combos : null, fields }
+  const options = { attributes, combos: attributes.length > 0 ? combos : null, fields }
+  if (Array.isArray(raw?.stock) && attributes.length > 0) options.stock = normalizeStock(raw.stock, options)
+  return options
 }
+
+function normalizeStock(stock, options) {
+  const sellable = new Set(sellableCombos(options).map(comboKey))
+  const seen = new Set()
+  return stock
+    .map((item) => ({ combo: item?.combo, status: item?.status, updated: /^\d{4}-\d{2}-\d{2}$/.test(item?.updated) ? item.updated : '' }))
+    .filter(({ combo, status }) => {
+      const key = comboKey(combo)
+      if (!['available', 'out'].includes(status) || !sellable.has(key) || seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+}
+
+export const comboKey = (combo) => JSON.stringify(combo)
+
+/** Registro de stock de una combinación, o undefined si nadie lo ha actualizado. */
+export const findStock = (options, combo) => options.stock?.find((item) => comboKey(item.combo) === comboKey(combo))
 
 function uniqueCombos(combos) {
   const seen = new Set()

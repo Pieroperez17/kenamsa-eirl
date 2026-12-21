@@ -145,3 +145,20 @@
 .process-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .process-tags li { padding: 6px 10px; border-radius: 4px; background: var(--green-soft); color: #1b6439; font-size: 12px; font-weight: 700; }
 @media (max-width: 980px) { .category-intro { grid-template-columns: minmax(0, 1fr); } }
+
+/* Selector con stock */
+.option-values-wide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.option-values-wide button { min-height: 52px; padding: 8px 10px; }
+.option-values-wide button[aria-pressed='true']::after { content: ' ✓'; }
+.option-summary { margin: 0 0 18px; padding: 16px 18px; border-radius: 6px; background: var(--gray); color: var(--muted); font-size: 13px; }
+.option-summary strong { color: var(--ink); }
+.option-summary p { margin: 6px 0; }
+.option-summary .option-summary-value { color: var(--ink); font-size: 17px; font-weight: 800; }
+.stock-status { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; }
+.stock-status::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #8a948f; }
+.stock-status.available { color: #1b6439; }
+.stock-status.available::before { background: var(--green-dark); }
+.stock-status.out { color: #7d5200; }
+.stock-status.out::before { background: #d18b00; }
+.button-whatsapp { border: 1px solid var(--green-dark); background: #fff; color: #1b6439; }
+.button-whatsapp:hover { background: var(--green-soft); }

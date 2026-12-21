@@ -1,8 +1,9 @@
-import { allCombos, LIMITS, normalizeOptions } from '../../lib/productOptions'
+import { allCombos, comboKey, findStock, LIMITS, normalizeOptions, sellableCombos } from '../../lib/productOptions'
 
 // Editor de variantes del producto. Mientras se escribe, los valores se guardan tal cual (una línea por valor);
 // normalizeOptions los limpia al guardar.
-const comboKey = (combo) => JSON.stringify(combo)
+const today = () => new Date().toLocaleDateString('en-CA')
+const showDate = (date) => date.split('-').reverse().join('/')
 
 export default function OptionsEditor({ value, onChange }) {
   const { attributes, combos, fields } = value
@@ -17,8 +18,19 @@ export default function OptionsEditor({ value, onChange }) {
     const next = [...attributes]
     ;[next[index - 1], next[index]] = [next[index], next[index - 1]]
     // Las combinaciones guardan los valores en el orden de los atributos; al reordenar se vuelven a marcar todas.
-    set({ attributes: next, combos: null })
+    const swap = (combo) => {
+      const moved = [...combo]
+      ;[moved[index - 1], moved[index]] = [moved[index], moved[index - 1]]
+      return moved
+    }
+    set({ attributes: next, combos: null, stock: clean.stock?.map((item) => ({ ...item, combo: swap(item.combo) })) })
   }
+  const setStock = (combo, status) => set({
+    stock: [
+      ...value.stock.filter((item) => comboKey(item.combo) !== comboKey(combo)),
+      ...(status ? [{ combo, status, updated: today() }] : []),
+    ],
+  })
   const toggleCombo = (combo) => {
     const key = comboKey(combo)
     set({ combos: possible.filter((item) => (comboKey(item) === key ? !selected.has(key) : selected.has(comboKey(item)))) })
@@ -72,6 +84,36 @@ export default function OptionsEditor({ value, onChange }) {
                 </label>
               ))}
             </div>
+          )}
+        </div>
+      )}
+
+      {clean.attributes.length > 0 && (
+        <div className="admin-stock">
+          <h3>Stock por combinación</h3>
+          <label className="admin-check">
+            <input type="checkbox" checked={Boolean(value.stock)} disabled={tooMany} onChange={(event) => set({ stock: event.target.checked ? [] : undefined })} />
+            Mostrar la disponibilidad en la ficha
+          </label>
+          {value.stock && !tooMany && (
+            <>
+              <p className="admin-hint">Las que dejes «Sin actualizar» muestran «Consultar disponibilidad». Recuerda guardar el producto.</p>
+              {sellableCombos(clean).map((combo) => {
+                const record = findStock(value, combo)
+                return (
+                  <div className="admin-stock-row" key={comboKey(combo)}>
+                    <label>{combo.join(' · ')}
+                      <select value={record?.status ?? ''} onChange={(event) => setStock(combo, event.target.value)}>
+                        <option value="">Sin actualizar</option>
+                        <option value="available">Disponible</option>
+                        <option value="out">Agotado</option>
+                      </select>
+                    </label>
+                    <span>{record?.updated ? `Actualizado el ${showDate(record.updated)}` : ''}</span>
+                  </div>
+                )
+              })}
+            </>
           )}
         </div>
       )}
