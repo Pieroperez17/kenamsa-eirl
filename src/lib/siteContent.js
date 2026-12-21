@@ -41,7 +41,7 @@ export const SOLUTIONS = [
   ['Infraestructura y seguridad industrial', [
     { title: 'Escaleras y pasarelas', text: 'Estructuras de acceso para instalaciones industriales.', image: solution('escaleras-pasarelas') },
     { title: 'Contenedores metálicos', text: 'Recipientes para almacenamiento y gestión de materiales.', image: solution('contenedores-metalicos') },
-    { title: 'Casetas y cerramientos', text: 'Estructuras de protección para instalaciones y equipos.', drawing: 'estructura' },
+    { title: 'Casetas y cerramientos', text: 'Estructuras de protección para instalaciones y equipos.', image: solution('casetas-cerramientos') },
   ]],
   ['Logística y almacenamiento', [
     { title: 'Jaulas metálicas industriales', text: 'Sistemas para almacenamiento y transporte de productos.', image: solution('jaulas-metalicas') },
