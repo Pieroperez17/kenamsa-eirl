@@ -5,12 +5,12 @@ import { withArticle } from '../lib/productOptions'
 
 const PLANS = ['Sí, tengo planos', 'Tengo fotografías o referencias', 'No tengo planos, necesito asesoramiento']
 const MEASURES = [['width', 'Ancho', 'Ej. 20'], ['length', 'Largo', 'Ej. 50'], ['height', 'Altura', 'Ej. 8']]
-const EMPTY = { type: '', area: '', width: '', length: '', height: '', plans: '', details: '' }
+const EMPTY = { area: '', width: '', length: '', height: '', plans: '', details: '' }
 
 const sentence = (text) => `${text.trim().replace(/\.$/, '')}.`
 
 // Ficha de proyectos a medida (naves, pórticos…). Nada es obligatorio: se puede consultar sin planos ni medidas.
-export default function ProjectForm({ project, name, code, onQuote }) {
+export default function ProjectForm({ name, code, onQuote }) {
   const [data, setData] = useState(EMPTY)
   const [files, setFiles] = useState([])
   const field = (key) => ({ value: data[key], onChange: (event) => setData({ ...data, [key]: event.target.value }) })
@@ -19,7 +19,7 @@ export default function ProjectForm({ project, name, code, onQuote }) {
   const area = Number(data.area) > 0 ? `${data.area} m²` : ''
   const measures = MEASURES.filter(([key]) => Number(data[key]) > 0).map(([key, label]) => `${label} ${data[key]} m`).join(' · ')
   const details = data.details.trim()
-  const requirement = [['Tipo de proyecto', data.type], ['Área aproximada', area], ['Dimensiones', measures], ['Planos', data.plans]]
+  const requirement = [['Área aproximada', area], ['Dimensiones', measures], ['Planos', data.plans]]
   const summary = [
     ['Producto', name], ['Código', code], ...requirement, ['Descripción', details],
     ['Archivos', files.map((file) => file.name).join(', ')],
@@ -27,7 +27,6 @@ export default function ProjectForm({ project, name, code, onQuote }) {
 
   const message = [
     `Hola, quisiera cotizar un proyecto: ${withArticle(name)}${code ? ` (código ${code})` : ''}.`,
-    data.type && `Tipo de proyecto: ${sentence(data.type)}`,
     area && `Área aproximada: ${area}.`,
     measures && `Dimensiones aproximadas: ${measures}.`,
     data.plans && `¿Cuento con planos? ${sentence(data.plans)}`,
@@ -50,14 +49,6 @@ export default function ProjectForm({ project, name, code, onQuote }) {
       <p>Cada proyecto tiene necesidades diferentes. Cuéntanos qué necesitas y nuestro equipo evaluará tu requerimiento para preparar una propuesta.</p>
 
       <div className="project-fields">
-        {project.types.length > 0 && (
-          <label className="quote-field">Tipo de proyecto
-            <select {...field('type')}>
-              <option value="">Selecciona el tipo de proyecto</option>
-              {project.types.map((type) => <option key={type}>{type}</option>)}
-            </select>
-          </label>
-        )}
         <label className="quote-field">Área aproximada del proyecto (m²)<input {...numeric} {...field('area')} placeholder="Ej. 1000" /></label>
         <fieldset>
           <legend>Dimensiones aproximadas (opcional)</legend>

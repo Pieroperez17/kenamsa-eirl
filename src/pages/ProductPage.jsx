@@ -43,7 +43,7 @@ export default function ProductPage({ productId, onQuote }) {
           <h1>{product.name}</h1>
           <p className="product-description">{product.description}</p>
           {project
-            ? <ProjectForm key={product.id} project={project} name={product.name} code={product.code} onQuote={(request) => onQuote({ product: reference, ...request })} />
+            ? <ProjectForm key={product.id} name={product.name} code={product.code} onQuote={(request) => onQuote({ product: reference, ...request })} />
             : <ProductOptions key={product.id} options={product.options} name={product.name} code={product.code} onPhoto={(photo) => setChoice({ productId: product.id, photo })} onQuote={(choice) => onQuote({ product: reference, ...choice })} />}
           {project?.service.length > 0 && (
             <div className="product-info-card">

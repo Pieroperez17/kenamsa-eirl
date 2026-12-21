@@ -11,14 +11,13 @@
 //          // solo si se controla el stock; una combinación que no figura está sin actualizar
 //   simple: true,   // la ficha no pide la cantidad
 //   specs: true,    // la ficha muestra además las especificaciones técnicas
-//   project: { types: ['Nave industrial'], service: ['Material: acero…'] },
+//   project: { service: ['Material: acero…'] },
 //          // proyecto a medida: la ficha usa el formulario de proyecto en lugar del configurador
 // }
 export const LIMITS = { attributes: 6, values: 40, combos: 500, fields: 6, project: 12 }
 
 // Lo que propone el panel al activar el formulario de proyecto en otro producto.
 export const PROJECT_DEFAULTS = {
-  types: ['Nave industrial', 'Almacén industrial', 'Taller industrial', 'Planta de producción', 'Otro'],
   service: [
     'Diseño y fabricación según requerimientos del proyecto.',
     'Material: acero estructural según especificaciones aprobadas.',
@@ -63,7 +62,7 @@ export function normalizeOptions(raw) {
   if (Array.isArray(raw?.stock) && attributes.length > 0) options.stock = normalizeStock(raw.stock, options)
   if (raw?.simple === true) options.simple = true
   if (raw?.specs === true) options.specs = true
-  if (raw?.project) options.project = { types: lines(raw.project.types), service: lines(raw.project.service) }
+  if (raw?.project) options.project = { service: lines(raw.project.service) }
   return options
 }
 

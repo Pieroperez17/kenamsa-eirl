@@ -51,17 +51,16 @@ export default function OptionsEditor({ value, images, onChange }) {
   )
 
   if (project) {
-    const setLines = (key) => (event) => set({ project: { ...project, [key]: event.target.value.split('\n') } })
+    const setService = (event) => set({ project: { ...project, service: event.target.value.split('\n') } })
     return (
       <fieldset>
         <legend>Formulario de proyecto</legend>
         {formType}
         <p className="admin-hint">
-          La ficha pide tipo de proyecto, área, dimensiones, planos, descripción y archivos; no pide cantidad ni medidas de catálogo.
+          La ficha pide área, dimensiones, planos, descripción y archivos; no pide cantidad ni medidas de catálogo.
           Las variantes que tuviera el producto se conservan y vuelven si desmarcas esta casilla.
         </p>
-        <label>Tipos de proyecto (uno por línea)<textarea rows="6" value={project.types.join('\n')} onChange={setLines('types')} /></label>
-        <label>Información del servicio (una línea por punto)<textarea rows="5" value={project.service.join('\n')} onChange={setLines('service')} /></label>
+        <label>Información del servicio (una línea por punto)<textarea rows="5" value={project.service.join('\n')} onChange={setService} /></label>
         <label className="admin-check"><input type="checkbox" checked={value.specs === true} onChange={setSpecs} />Mostrar también la información técnica</label>
       </fieldset>
     )
