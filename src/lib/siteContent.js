@@ -50,7 +50,7 @@ export const SOLUTIONS = [
   ]],
   ['Equipamiento comercial y mobiliario', [
     { title: 'Exhibidores personalizados', text: 'Displays metálicos para exhibición comercial.', image: solution('exhibidores'), contain: true },
-    { title: 'Mostradores metálicos', text: 'Mostradores para comercios y puntos de atención.', drawing: 'pieza' },
+    { title: 'Mostradores metálicos', text: 'Mostradores para comercios y puntos de atención.', image: solution('mostradores-metalicos') },
     { title: 'Mobiliario gastronómico', text: 'Mesas de trabajo, estanterías, campanas extractoras y equipamiento para restaurantes, comedores y cocinas industriales.', image: solution('mobiliario-gastronomico') },
     { title: 'Elementos arquitectónicos', text: 'Paneles decorativos, revestimientos y componentes metálicos.', image: solution('elementos-arquitectonicos') },
   ]],
