@@ -11,7 +11,7 @@ export const SERVICES = [
   {
     title: 'Corte láser',
     text: 'Placas, soportes, componentes y piezas con geometrías especiales, por volumen.',
-    image: '/images/productos/piezas-especiales-1.jpg', action: 'Consultar servicio',
+    image: '/images/servicios/corte-laser.jpg', action: 'Consultar servicio',
   },
   {
     title: 'Soldadura MIG, TIG y láser',
