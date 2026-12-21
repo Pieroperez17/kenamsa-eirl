@@ -156,7 +156,7 @@ export default function ProductOptions({ options: saved, name, code, onPhoto, on
                   autoFocus
                   maxLength="120"
                   value={written[index]}
-                  placeholder="Ej. 15 × 40 × 80 × 40 × 15 mm"
+                  placeholder="Cada tramo en mm, separados por ×"
                   onChange={(event) => { setWritten(written.map((value, i) => (i === index ? event.target.value : value))); setWarning('') }}
                 />
               </label>

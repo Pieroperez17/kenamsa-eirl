@@ -177,26 +177,28 @@ const MIGRATIONS = [
   },
   { id: '016-nuevas-estructuras', statements: newStructures },
   {
-    // Pedido de KENAMSA: el perfil C muestra su medida de desarrollo estándar y permite escribir otra.
-    id: '017-medida-de-desarrollo-perfil-c',
+    // Pedido de KENAMSA: los perfiles C y U muestran su medida de desarrollo estándar y permiten escribir otra.
+    id: '017-medida-de-desarrollo-perfiles',
     statements: async () => {
-      const development = {
-        name: 'Medida de desarrollo',
-        values: ['20 × 50 × 100 × 50 × 20 mm (estándar)', 'Medida personalizada'],
-        custom: 'Medida personalizada',
-      }
-      const [product] = await query("SELECT options FROM products WHERE id = 'perfil-metalico-c'")
-      const options = product?.options ?? {}
-      const attributes = options.attributes ?? []
-      if (!product || attributes.some((attribute) => attribute.name === development.name)) return []
-      // Las combinaciones y el stock guardan un valor por atributo, en orden: el nuevo atributo va primero.
-      const updated = {
-        ...options,
-        attributes: [development, ...attributes],
-        combos: Array.isArray(options.combos) ? options.combos.flatMap((combo) => development.values.map((value) => [value, ...combo])) : null,
-        ...(Array.isArray(options.stock) && { stock: options.stock.map((item) => ({ ...item, combo: [development.values[0], ...item.combo] })) }),
-      }
-      return [["UPDATE products SET options = $1::jsonb, updated_at = now() WHERE id = 'perfil-metalico-c'", [JSON.stringify(updated)]]]
+      const standard = { 'perfil-metalico-c': '20 × 50 × 100 × 50 × 20 mm', 'perfil-metalico-u': '50 × 100 × 50 mm' }
+      const rows = await query('SELECT id, options FROM products WHERE id IN ($1, $2)', Object.keys(standard))
+      return rows.flatMap(({ id, options = {} }) => {
+        const development = {
+          name: 'Medida de desarrollo',
+          values: [`${standard[id]} (estándar)`, 'Medida personalizada'],
+          custom: 'Medida personalizada',
+        }
+        const attributes = options.attributes ?? []
+        if (attributes.some((attribute) => attribute.name === development.name)) return []
+        // Las combinaciones y el stock guardan un valor por atributo, en orden: el nuevo atributo va primero.
+        const updated = {
+          ...options,
+          attributes: [development, ...attributes],
+          combos: Array.isArray(options.combos) ? options.combos.flatMap((combo) => development.values.map((value) => [value, ...combo])) : null,
+          ...(Array.isArray(options.stock) && { stock: options.stock.map((item) => ({ ...item, combo: [development.values[0], ...item.combo] })) }),
+        }
+        return [['UPDATE products SET options = $1::jsonb, updated_at = now() WHERE id = $2', [JSON.stringify(updated), id]]]
+      })
     },
   },
 ]
