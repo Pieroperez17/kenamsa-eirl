@@ -27,6 +27,12 @@ function whatsappUrl(form) {
   return `${WHATSAPP}?text=${encodeURIComponent(['Hola, quisiera una cotización.', ...lines].join('\n'))}`
 }
 
+// Desde una tarjeta de servicios, el tipo de solicitud ya viene elegido.
+function requestType(product) {
+  if (!product.startsWith('Servicio: ')) return 'Cotización de producto'
+  return product.includes('según plano') ? 'Fabricación bajo plano' : 'Servicio de procesamiento'
+}
+
 export default function QuoteModal({ product, configuration = '', quantity = '', onClose }) {
   const [sending, setSending] = useState(false)
   const [reference, setReference] = useState('')
@@ -77,7 +83,7 @@ export default function QuoteModal({ product, configuration = '', quantity = '',
                   <label className="quote-field">Empresa<input name="company" maxLength="160" autoComplete="organization" placeholder="Nombre de la empresa" /></label>
                   <label className="quote-field">Teléfono / WhatsApp *<input name="phone" type="tel" required maxLength="40" autoComplete="tel" placeholder="999 999 999" /></label>
                   <label className="quote-field">Correo *<input name="email" type="email" required maxLength="160" autoComplete="email" placeholder="correo@empresa.com" /></label>
-                  <label className="quote-field">Tipo de solicitud<select name="type"><option>Cotización de producto</option><option>Fabricación bajo plano</option><option>Proyecto especial</option><option>Distribución y suministro</option></select></label>
+                  <label className="quote-field">Tipo de solicitud<select name="type" defaultValue={requestType(product)}><option>Cotización de producto</option><option>Servicio de procesamiento</option><option>Fabricación bajo plano</option><option>Proyecto especial</option><option>Distribución y suministro</option></select></label>
                   <label className="quote-field">Cantidad<input name="quantity" maxLength="120" defaultValue={quantity} placeholder="Ej. 50 unidades" /></label>
                   <label className="quote-field">Producto o servicio<input name="product" maxLength="200" defaultValue={product} placeholder="Ej. Perfil metálico C" /></label>
                   <label className="quote-field">Ciudad o región de entrega<input name="city" maxLength="120" autoComplete="address-level2" placeholder="Ej. Lima" /></label>

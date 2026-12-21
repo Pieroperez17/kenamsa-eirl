@@ -129,7 +129,7 @@ export default function HomePage({ catalog, onQuote }) {
                 <div className="service-copy">
                   <h3>{service.title}</h3>
                   <p>{service.text}</p>
-                  <button className="button button-outline-dark" type="button" onClick={() => onQuote({ product: `Servicio: ${service.title}` })}>{service.action}</button>
+                  <button className="button button-outline-dark" type="button" onClick={() => onQuote({ product: `Servicio: ${service.title.replace(/^Servicio de /, '')}` })}>{service.action}</button>
                 </div>
               </article>
             ))}
