@@ -158,7 +158,7 @@ export default function OptionsEditor({ value, images, onChange }) {
       </label>
       <label className="admin-check">
         <input type="checkbox" checked={value.specs === true} onChange={(event) => set({ specs: event.target.checked })} />
-        Mostrar también las especificaciones técnicas
+        Mostrar también la información técnica
       </label>
 
       <h3>Datos que escribe el cliente</h3>

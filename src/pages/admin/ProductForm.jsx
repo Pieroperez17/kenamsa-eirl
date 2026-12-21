@@ -109,7 +109,7 @@ export default function ProductForm({ item, catalog, defaultCategory, onCancel, 
           <label>Acabado<input {...field('finish')} /></label>
         </div>
         <label>Aplicaciones<textarea rows="2" {...field('applications')} /></label>
-        <p className="admin-hint">Solo se ven en la ficha si marcas «Mostrar también las especificaciones técnicas», más abajo.</p>
+        <p className="admin-hint">Solo se ven en la ficha si marcas «Mostrar también la información técnica», más abajo.</p>
         {form.specs.map((spec, index) => (
           <div className="admin-spec" key={index}>
             <label>Especificación<input placeholder="Ej. Norma" value={spec.label} onChange={(event) => setSpec(index, { label: event.target.value })} /></label>

@@ -120,6 +120,24 @@ const MIGRATIONS = [
     ],
   },
   { id: '010-coberturas-y-accesorios', statements: coverUpdates },
+  {
+    // Texto enviado por KENAMSA; las medidas y los espesores ya se eligen en el configurador.
+    id: '011-informacion-tecnica-de-coberturas',
+    statements: async () => [
+      [`UPDATE products SET material = $1, dimensions = '', thickness = '', finish = $2, applications = $3, specs = $4::jsonb,
+          options = options || '{"specs": true}'::jsonb, updated_at = now()
+        WHERE id = 'coberturas-de-aluzinc'`,
+      [
+        'Acero recubierto con aleación de aluminio y zinc (Aluzinc).',
+        'Prepintado, con cara inferior blanca.',
+        'Techos, coberturas, cerramientos y revestimientos.',
+        JSON.stringify([
+          { label: 'Tipo de producto', value: 'Cobertura metálica prepintada.' },
+          { label: 'Perfiles disponibles', value: 'TR3, TR4 y TR5, según producto.' },
+        ]),
+      ]],
+    ],
+  },
 ]
 
 export async function migrate() {

@@ -21,10 +21,10 @@ export default function ProductPage({ productId, onQuote }) {
     ['Material', product.material],
     ['Medidas', product.dimensions],
     ['Espesores', product.thickness],
+    ...product.specs.map((spec) => [spec.label, spec.value]),
     ['Acabado', product.finish],
     ['Aplicaciones', product.applications],
     ['Modalidad de suministro', product.supply],
-    ...product.specs.map((spec) => [spec.label, spec.value]),
   ].filter(([label, value]) => label && value)
 
   return (
@@ -42,12 +42,12 @@ export default function ProductPage({ productId, onQuote }) {
           <p className="product-description">{product.description}</p>
           <ProductOptions key={product.id} options={product.options} name={product.name} code={product.code} onPhoto={(photo) => setChoice({ productId: product.id, photo })} onQuote={(choice) => onQuote({ product: reference, ...choice })} />
           {rows.length > 0 && (
-            <>
-              <h2>Especificaciones técnicas</h2>
+            <div className="product-info-card">
+              <h2>Información técnica del producto</h2>
               <dl className="spec-list">
                 {rows.map(([label, value], index) => <div key={index}><dt>{label}</dt><dd>{value}</dd></div>)}
               </dl>
-            </>
+            </div>
           )}
         </div>
       </div>
