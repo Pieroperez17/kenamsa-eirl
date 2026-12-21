@@ -2,7 +2,7 @@
 .modal-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(24,29,27,.72); display: grid; place-items: center; padding: 20px; }
 .quote-modal { width: min(760px, 100%); max-height: calc(100dvh - 40px); display: flex; flex-direction: column; overflow: hidden; position: relative; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 20px 70px rgba(0,0,0,.24); }
 .quote-head { padding: 28px 76px 22px 34px; border-bottom: 1px solid var(--line); }
-.quote-head h2 { margin: 0; color: var(--ink); font-size: 30px; line-height: 1.15; letter-spacing: -.8px; }
+.quote-head h2 { margin: 0; color: var(--ink); font-size: 30px; line-height: 1.15; letter-spacing: -.5px; }
 .quote-head p { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .modal-close { position: absolute; right: 22px; top: 24px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--gray); color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
 .modal-close:hover { background: var(--line); }
@@ -16,7 +16,7 @@
 .quote-field textarea { min-height: 110px; line-height: 1.5; resize: vertical; }
 .quote-field ::placeholder { color: #757f79; opacity: 1; }
 .quote-field :is(input, textarea, select):hover { border-color: #97a29c; }
-.quote-field :is(input, textarea, select):focus { border-color: var(--green-dark); box-shadow: 0 0 0 3px rgba(56,184,106,.25); }
+.quote-field :is(input, textarea, select):focus { border-color: var(--green-dark); box-shadow: 0 0 0 3px rgba(43,178,76,.25); }
 
 .quote-foot { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 34px; border-top: 1px solid var(--line); }
 .quote-foot p { margin: 0; color: var(--muted); font-size: 13px; }
@@ -26,7 +26,7 @@
 .file-drop { min-width: 0; }
 .drop-zone { position: relative; margin-top: 7px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; border: 2px dashed #b3bcb7; border-radius: 12px; background: var(--gray); color: var(--ink); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
 .drop-zone:hover, .drop-zone.dragging { border-color: var(--green-dark); background: var(--green-soft); }
-.drop-zone:focus-within { border-color: var(--green-dark); box-shadow: 0 0 0 3px rgba(56,184,106,.25); }
+.drop-zone:focus-within { border-color: var(--green-dark); box-shadow: 0 0 0 3px rgba(43,178,76,.25); }
 .drop-zone input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .drop-zone svg { width: 30px; height: 30px; fill: none; stroke: var(--green-dark); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .drop-zone strong { font-size: 15px; }

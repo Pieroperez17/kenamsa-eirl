@@ -1,14 +1,16 @@
 :root {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Outfit Variable', Arial, Helvetica, sans-serif;
   color: #252b29;
   background: #ffffff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   /* Paleta corporativa KENAMSA */
-  --green: #38b86a;       /* verde corporativo: identidad, botones y detalles */
-  --green-dark: #237f48;  /* mismo verde, más oscuro: textos y enlaces sobre blanco */
-  --green-soft: #dcefe3;  /* fondos destacados */
+  --green: #2bb24c;       /* verde corporativo: identidad y detalles */
+  --green-dark: #18843a;  /* mismo verde, más oscuro: botones con texto blanco, textos y enlaces sobre blanco */
+  --green-bright: #4fdc63; /* verde luminoso: textos destacados sobre fondos oscuros */
+  --green-soft: #e0f2e4;  /* fondos destacados */
+  --forest: #04261a;      /* verde muy oscuro de la portada */
   --gray: #f2f4f3;        /* gris claro: secciones y tarjetas */
   --ink: #252b29;         /* grafito: textos, encabezados y secciones oscuras */
   --muted: #68736d;       /* gris industrial: textos secundarios */

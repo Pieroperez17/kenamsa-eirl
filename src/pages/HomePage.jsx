@@ -1,5 +1,6 @@
 import CategoryGrid from '../components/CategoryGrid'
 import Drawing from '../components/Drawing'
+import Icon from '../components/Icon'
 import ProductCard from '../components/ProductCard'
 import { CONTACT } from '../lib/contact'
 import { SERVICES, SOLUTIONS, STEPS, VALUES } from '../lib/siteContent'
@@ -11,11 +12,11 @@ const LINES = [
   ['Soluciones y proyectos especiales', 'Evaluamos la necesidad, buscamos alternativas y coordinamos fabricación especializada, proveedores y logística.'],
 ]
 
-const QUICK_LINKS = [
-  ['/productos', 'Productos', 'Catálogo por categorías'],
-  ['/servicios', 'Servicios', 'Procesos metalmecánicos'],
-  ['/sectores', 'Sectores', 'A quiénes atendemos'],
-  ['/soluciones', 'Soluciones especiales', 'Lo que podemos desarrollar'],
+// Las tres líneas principales, debajo de la portada.
+const HIGHLIGHTS = [
+  ['/productos/estructuras-y-fabricacion-metalica', 'estructuras', 'Estructuras metálicas', 'Fabricación, montaje y suministro de estructuras industriales y comerciales.'],
+  ['/servicios', 'fabricacion', 'Fabricación metalmecánica', 'Corte, plegado, soldadura y procesamiento de planchas y componentes metálicos.'],
+  ['/productos', 'suministro', 'Suministro de acero', 'Perfiles, planchas, vigas, Aluzinc y productos de acero.'],
 ]
 
 const SECTORS = [
@@ -59,22 +60,28 @@ export default function HomePage({ catalog, onQuote }) {
   return (
     <>
       <section className="hero" id="inicio">
-        <img src="/images/hero.jpg" alt="Operación industrial y metalmecánica" />
+        <img src="/images/portada/estructura-metalica.jpg" alt="Supervisor de KENAMSA frente a una estructura metálica industrial en montaje" fetchPriority="high" />
         <div className="hero-overlay" />
         <div className="container hero-content">
-          <p className="eyebrow">NO SOLO VENDEMOS PRODUCTOS. ENCONTRAMOS SOLUCIONES.</p>
-          <h1>Encontramos soluciones <span>para tus proyectos.</span></h1>
-          <p className="hero-text">Fabricamos, comercializamos y suministramos productos metalmecánicos para la industria, construcción, minería y otros sectores.</p>
+          <p className="eyebrow">ESTRUCTURAS METÁLICAS Y METALMECÁNICA</p>
+          <h1>Diseño, fabricación y suministro de <span>estructuras metálicas</span> y <span>soluciones metalmecánicas.</span></h1>
+          <p className="hero-text">Desarrollamos estructuras, componentes y productos metálicos para proyectos industriales, mineros, comerciales y de construcción.</p>
           <div className="hero-actions">
-            <button className="button button-primary" type="button" onClick={() => onQuote()}>Cotizar requerimiento <b>→</b></button>
-            <a className="button button-outline" href="/productos">Conocer nuestros productos</a>
+            <button className="button button-primary" type="button" onClick={() => onQuote()}><Icon name="quote" />Solicitar cotización <b>→</b></button>
+            <a className="button button-outline" href="/servicios"><Icon name="gear" />Conocer nuestros servicios</a>
           </div>
         </div>
       </section>
 
-      <nav className="quick-links" aria-label="Accesos rápidos">
-        {QUICK_LINKS.map(([href, title, text]) => (
-          <a href={href} key={href}><strong>{title}</strong><span>{text}</span><b>→</b></a>
+      <nav className="highlights container" aria-label="Lo que hacemos">
+        {HIGHLIGHTS.map(([href, image, title, text]) => (
+          <a href={href} key={href}>
+            <img src={`/images/portada/${image}.jpg`} alt="" width="640" height="400" />
+            <span>
+              <strong>{title}</strong>
+              <span>{text}</span>
+            </span>
+          </a>
         ))}
       </nav>
 

@@ -1,19 +1,24 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import Icon from './components/Icon'
 import QuoteModal from './components/QuoteModal'
 import { CONTACT } from './lib/contact'
 import { useLocation, usePublicCatalog } from './lib/hooks'
-import { parseRoute } from './lib/routes'
+import { categoryUrl, parseRoute } from './lib/routes'
 import CategoryPage from './pages/CategoryPage'
 import HomePage from './pages/HomePage'
 import NotFound from './pages/NotFound'
 import ProductPage from './pages/ProductPage'
+import '@fontsource-variable/outfit'
 import './App.css'
 import './catalog.css'
 import './quote.css'
 
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
 
-const MENU = [
+const LOGO = '/images/logo-kenamsa.png'
+
+// Todas las secciones de la portada, para el pie de página.
+const SECTIONS = [
   ['inicio', 'Inicio'],
   ['productos', 'Productos'],
   ['servicios', 'Servicios'],
@@ -23,6 +28,21 @@ const MENU = [
   ['nosotros', 'Nosotros'],
   ['contacto', 'Contacto'],
 ]
+
+// Menú principal; Soluciones e Infraestructura quedan dentro de Servicios.
+const SERVICE_LINKS = [
+  ['/servicios', 'Servicios metalmecánicos'],
+  ['/soluciones', 'Soluciones a medida'],
+  ['/infraestructura', 'Planta y maquinaria'],
+]
+const MENU_SECTIONS = { productos: 'productos', servicios: 'servicios', soluciones: 'servicios', infraestructura: 'servicios' }
+
+/** Opción del menú que corresponde a la página o sección abierta. */
+function activeMenu(route) {
+  if (route.page === 'category' || route.page === 'product') return 'productos'
+  if (route.page !== 'home') return ''
+  return MENU_SECTIONS[route.section] ?? route.section
+}
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -48,23 +68,44 @@ function App() {
     setQuoteOpen(true)
   }
 
-  const closeMenu = () => setMenuOpen(false)
+  // Al elegir una opción se quita el foco, para que el submenú no quede abierto.
+  const closeMenu = (event) => {
+    setMenuOpen(false)
+    event?.currentTarget.blur()
+  }
+  const active = activeMenu(route)
+  const item = (id, label, children, long = false) => (
+    <div className={children ? 'nav-item has-menu' : 'nav-item'} key={id}>
+      <a href={`/${id}`} className={active === id ? 'active' : undefined} aria-current={active === id ? 'true' : undefined} onClick={closeMenu}>
+        {label}{children && <Icon name="chevron" />}
+      </a>
+      {children && <div className={long ? 'submenu submenu-long' : 'submenu'}>{children}</div>}
+    </div>
+  )
 
   return (
     <>
       <header className="header">
         <a className="brand" href="/inicio" aria-label="KENAMSA inicio" onClick={closeMenu}>
-          <img src="/images/Logo_KENAMSA_EIRL_alta_calidad.png" alt="KENAMSA E.I.R.L." />
+          <img src={LOGO} alt="KENAMSA E.I.R.L." width="303" height="128" />
         </a>
-        <button className="menu-button" type="button" aria-label="Abrir menú" onClick={() => setMenuOpen(!menuOpen)}>
+        <button className="menu-button" type="button" aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? '×' : '☰'}
         </button>
         <nav className={menuOpen ? 'nav open' : 'nav'} aria-label="Navegación principal">
-          {MENU.map(([id, label]) => (
-            <a key={id} href={`/${id}`} onClick={closeMenu}>{label}</a>
-          ))}
+          {item('inicio', 'Inicio')}
+          {item('productos', 'Productos', (
+            <>
+              {catalog.categories.map((category) => <a key={category.id} href={categoryUrl(category)} onClick={closeMenu}>{category.name}</a>)}
+              <a className="submenu-all" href="/productos" onClick={closeMenu}>Ver todas las categorías</a>
+            </>
+          ), true)}
+          {item('servicios', 'Servicios', SERVICE_LINKS.map(([href, label]) => <a key={href} href={href} onClick={closeMenu}>{label}</a>))}
+          {item('sectores', 'Sectores')}
+          {item('nosotros', 'Nosotros')}
+          {item('contacto', 'Contacto')}
         </nav>
-        <button className="header-cta" type="button" onClick={() => openQuote()}>Solicitar cotización</button>
+        <button className="header-cta" type="button" onClick={() => openQuote()}><Icon name="quote" />Solicitar cotización</button>
       </header>
 
       {route.page === 'category' && <main><CategoryPage categoryId={route.categoryId} onQuote={openQuote} /></main>}
@@ -76,7 +117,7 @@ function App() {
       <footer>
         <div className="container footer-grid">
           <div>
-            <a className="brand footer-brand" href="/inicio"><img src="/images/Logo_KENAMSA_EIRL_alta_calidad.png" alt="KENAMSA E.I.R.L." /></a>
+            <a className="brand footer-brand" href="/inicio"><img src={LOGO} alt="KENAMSA E.I.R.L." width="303" height="128" loading="lazy" /></a>
             <p className="footer-claim">No solo vendemos productos. <span>Encontramos soluciones.</span></p>
             <p>Fabricación, comercialización y suministro de productos metalmecánicos y soluciones industriales.</p>
           </div>
@@ -88,7 +129,7 @@ function App() {
           </div>
           <nav className="footer-links" aria-label="Secciones">
             <h3>Secciones</h3>
-            {MENU.slice(1).map(([id, label]) => <a key={id} href={`/${id}`}>{label}</a>)}
+            {SECTIONS.slice(1).map(([id, label]) => <a key={id} href={`/${id}`}>{label}</a>)}
           </nav>
         </div>
         <div className="footer-bottom"><div className="container"><span>© {new Date().getFullYear()} KENAMSA E.I.R.L.</span><span>Alcance comercial en Perú, sujeto a coordinación logística</span></div></div>
