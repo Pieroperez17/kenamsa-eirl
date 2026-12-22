@@ -26,7 +26,7 @@ export const SERVICES = [
   {
     title: 'Diseño y fabricación según plano o requerimiento',
     text: 'Piezas personalizadas a partir de planos, muestras, fotos o especificaciones, con fabricación por volumen.',
-    image: '/images/nosotros.jpg', action: 'Solicitar fabricación',
+    image: '/images/servicios/diseno-fabricacion.jpg', action: 'Solicitar fabricación',
   },
 ]
 
