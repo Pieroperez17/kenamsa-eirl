@@ -64,7 +64,7 @@ export const SOLUTIONS = [
 
 // Nuestra forma de trabajar: textos de la maqueta enviada por KENAMSA.
 export const STEPS = [
-  { number: '01', title: 'Escuchamos', text: 'Conocemos a detalle tu necesidad y requerimiento.', image: 'escuchamos', icon: 'chat' },
+  { number: '01', title: 'Escuchamos', text: 'Conocemos a detalle tu necesidad y requerimiento.', image: 'escuchamos-planos', icon: 'chat' },
   { number: '02', title: 'Evaluamos', text: 'Revisamos planos, medidas, materiales y posibilidades de fabricación.', image: 'evaluamos', icon: 'ruler' },
   { number: '03', title: 'Proponemos', text: 'Te asesoramos y definimos la mejor alternativa técnica y comercial.', image: 'proponemos', icon: 'bulb' },
   { number: '04', title: 'Ejecutamos', text: 'Fabricamos, procesamos o coordinamos el suministro según lo acordado.', image: 'ejecutamos', icon: 'gear' },
