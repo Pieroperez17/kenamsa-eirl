@@ -57,7 +57,9 @@ export function localApi() {
       let starting
       const start = () => (starting ??= startLocalServices(server))
       server.middlewares.use(async (req, res, next) => {
-        const { pathname } = new URL(req.originalUrl, 'http://local')
+        // En Vercel, /sitemap.xml se reescribe a /api/sitemap (vercel.json); aquí se imita.
+        const url = new URL(req.originalUrl, 'http://local')
+        const pathname = url.pathname === '/sitemap.xml' ? '/api/sitemap' : url.pathname
         try {
           if (pathname.startsWith('/fotos-locales/')) {
             const photo = await readFile(join(await start(), basename(pathname)))
