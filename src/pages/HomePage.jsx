@@ -10,7 +10,7 @@ import { SERVICES, SOLUTIONS, STEPS, VALUES } from '../lib/siteContent'
 // Las tres líneas principales, debajo de la portada. El último dato, si está, encuadra la foto.
 const HIGHLIGHTS = [
   ['/productos/estructuras-y-fabricacion-metalica', 'estructuras', 'Estructuras metálicas', 'Fabricación, montaje y suministro de estructuras industriales y comerciales.'],
-  ['/servicios', 'fabricacion', 'Fabricación metalmecánica', 'Corte, plegado, soldadura y procesamiento de planchas y componentes metálicos.', '68% center'],
+  ['/servicios', 'fabricacion-plegadora', 'Fabricación metalmecánica', 'Corte, plegado, soldadura y procesamiento de planchas y componentes metálicos.', '68% center'],
   ['/productos', 'suministro', 'Suministro de acero', 'Perfiles, planchas, vigas, Aluzinc y productos de acero.'],
 ]
 
