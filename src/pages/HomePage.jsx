@@ -14,15 +14,16 @@ const HIGHLIGHTS = [
   ['/productos', 'suministro-acero', 'Suministro de acero', 'Perfiles, planchas, vigas, Aluzinc y productos de acero.', '30% center'],
 ]
 
+// Sectores: título, texto, ícono y foto (public/images/sectores/), según el diseño enviado por KENAMSA.
 const SECTORS = [
-  ['Minería e industria minera', 'Componentes, estructuras y piezas metálicas según planos. Suministro de perfiles y planchas.'],
-  ['Construcción y obras civiles', 'Estructuras metálicas, perfiles, vigas, coberturas, cerramientos y productos de acero para proyectos de obra.'],
-  ['Industria manufacturera', 'Fabricación y procesamiento de componentes, bases, soportes y equipamiento para plantas.'],
-  ['Agroindustria', 'Estructuras, coberturas y componentes metálicos para instalaciones agroindustriales.'],
-  ['Comercio y retail', 'Góndolas, mostradores, mobiliario comercial y equipamiento metálico para establecimientos.'],
-  ['Logística y almacenamiento', 'Racks, estanterías industriales, parihuelas metálicas y carros de transporte.'],
-  ['Pesca y sector portuario', 'Fabricación de componentes, soportes y estructuras para instalaciones y operaciones del sector.'],
-  ['Contratistas y mantenimiento', 'Suministro de acero, procesamiento de materiales y fabricación de piezas para trabajos de mantenimiento y obra.'],
+  ['Minería e industria minera', 'Componentes, estructuras y piezas metálicas según planos. Suministro de perfiles y planchas.', 'mining', '/images/sectores/mineria.jpg'],
+  ['Construcción y obras civiles', 'Estructuras metálicas, perfiles, vigas, coberturas, cerramientos y productos de acero para proyectos de obra.', 'crane', '/images/sectores/construccion.jpg'],
+  ['Industria manufacturera', 'Fabricación y procesamiento de componentes, bases, soportes y equipamiento para plantas.', 'factory', '/images/sectores/manufactura.jpg'],
+  ['Agroindustria', 'Estructuras, coberturas y componentes metálicos para instalaciones agroindustriales.', 'leaf', '/images/sectores/agroindustria.jpg'],
+  ['Comercio y retail', 'Góndolas, mostradores, mobiliario comercial y equipamiento metálico para establecimientos.', 'cart', '/images/sectores/comercio.jpg'],
+  ['Logística y almacenamiento', 'Racks, estanterías industriales, parihuelas metálicas y carros de transporte.', 'layers', '/images/sectores/logistica.jpg'],
+  ['Pesca y sector portuario', 'Fabricación de componentes, soportes y estructuras para instalaciones y operaciones del sector.', 'ship', '/images/sectores/pesca.jpg'],
+  ['Contratistas y mantenimiento', 'Suministro de acero, procesamiento de materiales y fabricación de piezas para trabajos de mantenimiento y obra.', 'tools', '/images/sectores/contratistas.jpg'],
 ]
 
 const EQUIPMENT = [
@@ -149,12 +150,18 @@ export default function HomePage({ catalog, onQuote }) {
 
       <section className="section" id="sectores">
         <div className="container">
-          <Heading kicker="SECTORES QUE ATENDEMOS" title="Productos y soluciones" accent="para cada sector." />
+          <Heading kicker="SECTORES QUE ATENDEMOS" title="Productos y soluciones" accent="para cada sector." line>
+            <img className="sector-hero" src="/images/sectores/estructura.jpg" alt="" />
+          </Heading>
           <div className="sector-grid">
-            {SECTORS.map(([title, text]) => (
-              <article className="sector-item" key={title}>
-                <h3>{title}</h3>
+            {SECTORS.map(([title, text, icon, image]) => (
+              <article className="sector-card" key={title}>
+                <div className="sector-head">
+                  <span className="sector-icon"><Icon name={icon} /></span>
+                  <h3>{title}</h3>
+                </div>
                 <p>{text}</p>
+                <img src={image} alt={title} loading="lazy" />
               </article>
             ))}
           </div>
