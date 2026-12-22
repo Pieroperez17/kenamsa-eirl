@@ -15,15 +15,14 @@ const HIGHLIGHTS = [
 ]
 
 const SECTORS = [
-  ['Minería y mantenimiento', 'Estructuras, componentes y piezas bajo plano para mantenimiento, además de perfiles y planchas.'],
-  ['Construcción y arquitectura', 'Perfiles, vigas, coberturas metálicas y estructuras para obra.'],
-  ['Industria manufacturera', 'Componentes a medida, mesas de trabajo, carros y equipamiento de planta.'],
-  ['Retail y comercio', 'Góndolas, mobiliario comercial, gabinetes y estanterías.'],
-  ['Agroindustria', 'Estructuras modulares, componentes metálicos y coberturas.'],
-  ['Pesca y sector portuario', 'Componentes y estructuras metálicas según especificación.'],
-  ['Infraestructura vial', 'Perfiles, planchas y elementos estructurales para proyectos.'],
-  ['Logística y almacenamiento', 'Racks, estanterías industriales y carros de transporte.'],
-  ['Contratistas y mantenimiento', 'Suministro de materiales y fabricación para contratistas, empresas de mantenimiento y centros comerciales.'],
+  ['Minería e industria minera', 'Componentes, estructuras y piezas metálicas según planos. Suministro de perfiles y planchas.'],
+  ['Construcción y obras civiles', 'Estructuras metálicas, perfiles, vigas, coberturas, cerramientos y productos de acero para proyectos de obra.'],
+  ['Industria manufacturera', 'Fabricación y procesamiento de componentes, bases, soportes y equipamiento para plantas.'],
+  ['Agroindustria', 'Estructuras, coberturas y componentes metálicos para instalaciones agroindustriales.'],
+  ['Comercio y retail', 'Góndolas, mostradores, mobiliario comercial y equipamiento metálico para establecimientos.'],
+  ['Logística y almacenamiento', 'Racks, estanterías industriales, parihuelas metálicas y carros de transporte.'],
+  ['Pesca y sector portuario', 'Fabricación de componentes, soportes y estructuras para instalaciones y operaciones del sector.'],
+  ['Contratistas y mantenimiento', 'Suministro de acero, procesamiento de materiales y fabricación de piezas para trabajos de mantenimiento y obra.'],
 ]
 
 const EQUIPMENT = [
