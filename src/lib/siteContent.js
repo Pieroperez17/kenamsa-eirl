@@ -71,12 +71,12 @@ export const STEPS = [
 ]
 
 export const VALUES = [
-  ['Mentalidad resolutiva', 'Buscamos alternativas ante cada desafío.'],
-  ['Soluciones integrales', 'Fabricación, comercialización y suministro en un solo contacto.'],
-  ['Atención personalizada', 'Escuchamos y comprendemos cada requerimiento.'],
-  ['Flexibilidad y adaptación', 'Atendemos pedidos convencionales y especiales.'],
-  ['Transparencia comercial', 'Comunicamos con claridad lo que podemos hacer.'],
-  ['Compromiso y cumplimiento', 'Trabajamos con responsabilidad para cumplir lo acordado.'],
+  ['Mentalidad resolutiva', 'Buscamos alternativas ante cada desafío.', 'resolve'],
+  ['Soluciones integrales', 'Fabricación, comercialización y suministro en un solo contacto.', 'layers'],
+  ['Atención personalizada', 'Escuchamos y comprendemos cada requerimiento.', 'people'],
+  ['Flexibilidad y adaptación', 'Atendemos pedidos convencionales y especiales.', 'split'],
+  ['Transparencia comercial', 'Comunicamos con claridad lo que podemos hacer.', 'handshake'],
+  ['Compromiso y cumplimiento', 'Trabajamos con responsabilidad para cumplir lo acordado.', 'shield'],
 ]
 
 // Contenido adicional de algunas páginas de categoría.

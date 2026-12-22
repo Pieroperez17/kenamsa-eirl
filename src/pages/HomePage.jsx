@@ -36,11 +36,11 @@ const EQUIPMENT = [
   ['Prensa hidráulica', 'Conformado y prensado de piezas.'],
 ]
 
-function Heading({ kicker, title, accent, children }) {
+function Heading({ kicker, title, accent, line, children }) {
   return (
     <div className="section-heading">
       <div>
-        <p className="section-kicker">{kicker}</p>
+        <p className={line ? 'kicker-line' : 'section-kicker'}>{kicker}</p>
         <h2>{title} {accent && <span>{accent}</span>}</h2>
       </div>
       {children}
@@ -234,14 +234,17 @@ export default function HomePage({ catalog, onQuote }) {
 
       <section className="section">
         <div className="container">
-          <Heading kicker="NUESTROS VALORES" title="¿Por qué" accent="KENAMSA?">
-            <button className="button button-primary" type="button" onClick={() => onQuote()}>Cuéntanos qué necesitas <b>→</b></button>
+          <Heading kicker="NUESTROS VALORES" title="¿Por qué" accent="KENAMSA?" line>
+            <button className="button button-primary" type="button" onClick={() => onQuote()}><Icon name="chat" />Cuéntanos qué necesitas <b>→</b></button>
           </Heading>
-          <div className="sector-grid">
-            {VALUES.map(([title, text]) => (
-              <article className="sector-item" key={title}>
-                <h3>{title}</h3>
-                <p>{text}</p>
+          <div className="value-grid">
+            {VALUES.map(([title, text, icon]) => (
+              <article className="value-card" key={title}>
+                <span className="value-icon"><Icon name={icon} /></span>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               </article>
             ))}
           </div>
