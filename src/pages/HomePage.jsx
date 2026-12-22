@@ -55,7 +55,7 @@ export default function HomePage({ catalog, onQuote }) {
   return (
     <>
       <section className="hero" id="inicio">
-        <img src="/images/portada/estructura-metalica.jpg" alt="Supervisor de KENAMSA frente a una estructura metálica industrial en montaje" fetchPriority="high" />
+        <img src="/images/portada/hero-soldadores.jpg" alt="Dos soldadores trabajan sobre una viga de acero en una planta metalmecánica" fetchPriority="high" />
         <div className="hero-overlay" />
         <div className="container hero-content">
           <p className="eyebrow">ESTRUCTURAS METÁLICAS Y METALMECÁNICA</p>
