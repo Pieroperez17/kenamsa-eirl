@@ -11,7 +11,7 @@ import { SERVICES, SOLUTIONS, STEPS, VALUES } from '../lib/siteContent'
 const HIGHLIGHTS = [
   ['/productos/estructuras-y-fabricacion-metalica', 'estructuras', 'Estructuras metálicas', 'Fabricación, montaje y suministro de estructuras industriales y comerciales.'],
   ['/servicios', 'fabricacion-plegadora', 'Fabricación metalmecánica', 'Corte, plegado, soldadura y procesamiento de planchas y componentes metálicos.', '68% center'],
-  ['/productos', 'suministro', 'Suministro de acero', 'Perfiles, planchas, vigas, Aluzinc y productos de acero.'],
+  ['/productos', 'suministro-acero', 'Suministro de acero', 'Perfiles, planchas, vigas, Aluzinc y productos de acero.', '30% center'],
 ]
 
 const SECTORS = [
