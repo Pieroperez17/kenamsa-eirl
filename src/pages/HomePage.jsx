@@ -219,7 +219,7 @@ export default function HomePage({ catalog, onQuote }) {
             <p>Atendemos requerimientos convencionales y especiales. Primero buscamos comprender qué necesitas, para construir relaciones comerciales sostenibles.</p>
             <p className="about-quote">«No queremos ser la empresa que promete más. Queremos ser la empresa que cumple lo que promete».</p>
           </div>
-          <img className="about-photo" src="/images/nosotros.jpg" alt="Dos técnicos revisan planos junto a vigas metálicas en un taller" loading="lazy" />
+          <img className="about-photo" src="/images/nosotros-equipo.jpg" alt="Dos técnicos de KENAMSA miden y marcan una estructura metálica en el taller" loading="lazy" />
         </div>
       </section>
 
