@@ -8,6 +8,7 @@ export function parseRoute(path) {
   if (first === 'productos' && categoryId) return { page: 'category', categoryId }
   if (categoryId) return { page: 'not-found' }
   if (first === 'admin') return { page: 'admin' }
+  if (first === 'catalogo') return { page: 'catalog' }
   if (SECTIONS.includes(first)) return { page: 'home', section: first }
   return { page: 'not-found' }
 }

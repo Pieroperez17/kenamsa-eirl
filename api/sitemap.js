@@ -11,6 +11,7 @@ export const GET = route(async () => {
   const { categories, products } = await readCatalog({ publicOnly: true })
   const paths = [
     '/',
+    '/catalogo',
     ...categories.map((category) => `/productos/${category.id}`),
     ...products.map((product) => `/productos/${product.categoryId}/${product.id}`),
   ]

@@ -4,6 +4,7 @@ import QuoteModal from './components/QuoteModal'
 import { CONTACT } from './lib/contact'
 import { useLocation, usePublicCatalog } from './lib/hooks'
 import { categoryUrl, parseRoute } from './lib/routes'
+import CatalogPage from './pages/CatalogPage'
 import CategoryPage from './pages/CategoryPage'
 import HomePage from './pages/HomePage'
 import NotFound from './pages/NotFound'
@@ -39,7 +40,7 @@ const MENU_SECTIONS = { productos: 'productos', servicios: 'servicios', solucion
 
 /** Opción del menú que corresponde a la página o sección abierta. */
 function activeMenu(route) {
-  if (route.page === 'category' || route.page === 'product') return 'productos'
+  if (['catalog', 'category', 'product'].includes(route.page)) return 'productos'
   if (route.page !== 'home') return ''
   return MENU_SECTIONS[route.section] ?? route.section
 }
@@ -98,6 +99,7 @@ function App() {
             <>
               {catalog.categories.map((category) => <a key={category.id} href={categoryUrl(category)} onClick={closeMenu}>{category.name}</a>)}
               <a className="submenu-all" href="/productos" onClick={closeMenu}>Ver todas las categorías</a>
+              <a className="submenu-all" href="/catalogo" onClick={closeMenu}>Catálogo completo en PDF</a>
             </>
           ), true)}
           {item('servicios', 'Servicios', SERVICE_LINKS.map(([href, label]) => <a key={href} href={href} onClick={closeMenu}>{label}</a>))}
@@ -108,6 +110,7 @@ function App() {
         <button className="header-cta" type="button" onClick={() => openQuote()}><Icon name="quote" />Solicitar cotización</button>
       </header>
 
+      {route.page === 'catalog' && <main><CatalogPage /></main>}
       {route.page === 'category' && <main><CategoryPage categoryId={route.categoryId} onQuote={openQuote} /></main>}
       {route.page === 'product' && <main><ProductPage key={route.productId} productId={route.productId} onQuote={openQuote} /></main>}
       {route.page === 'admin' && <main><Suspense fallback={<div className="catalog-loading" />}><AdminPage /></Suspense></main>}
@@ -130,6 +133,7 @@ function App() {
           <nav className="footer-links" aria-label="Secciones">
             <h3>Secciones</h3>
             {SECTIONS.slice(1).map(([id, label]) => <a key={id} href={`/${id}`}>{label}</a>)}
+            <a href="/catalogo">Catálogo</a>
           </nav>
         </div>
         <div className="footer-bottom"><div className="container"><span>© {new Date().getFullYear()} KENAMSA E.I.R.L.</span><span>Alcance comercial en Perú, sujeto a coordinación logística</span></div></div>
