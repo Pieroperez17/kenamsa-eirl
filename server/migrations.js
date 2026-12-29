@@ -205,6 +205,22 @@ const MIGRATIONS = [
       })
     },
   },
+  {
+    // Pedido de KENAMSA: fotos para los productos a medida, que solo mostraban un dibujo.
+    // No reemplaza las fotos que ya se hayan subido desde el panel.
+    id: '018-fotos-de-productos-a-medida',
+    statements: async () => Object.entries({
+      'pieza-a-medida': '/images/servicios/corte-laser.jpg',
+      'componentes-metalicos-plegados': '/images/productos/componentes-plegados.jpg',
+      'soportes-y-escuadras-industriales': '/images/productos/piezas-especiales-2.jpg',
+      'placas-y-bases-perforadas': '/images/productos/placas-perforadas.jpg',
+      'componentes-metalicos-soldados': '/images/servicios/soldadura.jpg',
+      'piezas-especiales-segun-plano': '/images/servicios/diseno-fabricacion.jpg',
+    }).map(([id, image]) => [
+      `UPDATE products SET images = $1::jsonb, updated_at = now() WHERE id = $2 AND images = '[]'::jsonb`,
+      [JSON.stringify([image]), id],
+    ]),
+  },
 ]
 
 export async function migrate() {
